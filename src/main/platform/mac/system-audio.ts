@@ -1,7 +1,8 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import readline from 'node:readline'
-import { t } from '../../shared/i18n'
+import { t } from '../../../shared/i18n'
+import type { SystemAudio, SystemAudioCallbacks } from '../types'
 
 // 100 ms at 16 kHz, the same block size as the microphone.
 const BLOCK_SAMPLES = 1600
@@ -22,15 +23,6 @@ function permissionDenied(): string {
   )
 }
 
-export interface SystemAudioCallbacks {
-  onBlock(samples: Float32Array): void
-  // From here until the next block some audio may be missing: the output changed or the capturer was opened
-  // again.
-  onGap(): void
-  // Error for the screen: no permission (the capture stops) or a capturer that never opened.
-  onError(message: string): void
-}
-
 export interface SystemAudioOptions {
   args?: string[]
   stallMs?: number
@@ -42,7 +34,7 @@ export interface SystemAudioOptions {
 // uses a Core Audio Tap and only needs the "System Audio Recording Only" permission. It is watched during the
 // meeting: if it crashes or stops sending audio (a Bluetooth headset running out of battery is enough),
 // another one is opened, so the rest of the meeting keeps the system audio.
-export class SystemAudioCapture {
+export class SystemAudioCapture implements SystemAudio {
   private child: ChildProcessWithoutNullStreams | null = null
   private pending = Buffer.alloc(0)
   private stopped = false
@@ -149,10 +141,4 @@ export class SystemAudioCapture {
       this.callbacks.onError(t('System audio capturer: {message}', { message: `${event.message}${status}` }))
     }
   }
-}
-
-export function rms(samples: Float32Array): number {
-  let sum = 0
-  for (const s of samples) sum += s * s
-  return Math.sqrt(sum / samples.length)
 }

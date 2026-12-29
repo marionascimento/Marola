@@ -33,6 +33,7 @@ Tests use a temporary data folder (`MAROLA_DATA_DIR`) and never touch your meeti
 |---|---|
 | `src/main` | Electron main process: recording, transcription, database, calls, dictation |
 | `src/main/ai` | One file per AI provider, all behind the interface in `provider.ts` |
+| `src/main/platform` | What depends on the operating system, behind the interface in `types.ts` |
 | `src/main/notes` | The notes prompt and its schema |
 | `src/renderer` | Interface, in React and Tailwind |
 | `src/shared` | Logic with no Electron or DOM, used by all sides and the easiest to test |

@@ -1,9 +1,8 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import readline from 'node:readline'
 import { isCallApp } from '../../shared/calls'
 import type { MicApp } from '../../shared/types'
-import { desktopHelper } from './helpers'
+import { platform } from '../platform'
 
 // Marola's own bundle ids: the packaged app, the development version (scripts/dev-app.sh) and the plain
 // Electron of npm run dev.
@@ -15,8 +14,8 @@ export class CallWatcher {
   private constructor(private readonly child: ChildProcessWithoutNullStreams) {}
 
   static start(onChange: (apps: MicApp[]) => void, onError: (message: string) => void): CallWatcher | null {
-    const helper = desktopHelper('marola-call-watch')
-    if (!existsSync(helper)) return null
+    const helper = platform.helper('marola-call-watch')
+    if (!helper) return null
     const child = spawn(helper, OWN_BUNDLES.flatMap((prefix) => ['--ignore', prefix]))
     readline.createInterface({ input: child.stdout }).on('line', (line) => {
       try {

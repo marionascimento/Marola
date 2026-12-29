@@ -535,7 +535,7 @@ export interface MarolaApi {
   // "Don't record this one" in the switch alert: stop and delete meeting `id`.
   onDiscardRequest(listener: (id: number) => void): () => void
   setTrayIcon(enabled: boolean): Promise<void>
-  // Open Marola at login, only in the menu bar (src/main/login-item.ts).
+  // Open Marola at login, only in the menu bar (src/main/platform).
   getOpenAtLogin(): Promise<boolean>
   setOpenAtLogin(enabled: boolean): Promise<void>
 

@@ -1,8 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import readline from 'node:readline'
 import type { MeetSnapshot } from '../../shared/meet'
-import { desktopHelper } from './helpers'
+import { platform } from '../platform'
 
 export interface MeetWatchCallbacks {
   // `at` is the Date.now() of the reading.
@@ -23,8 +22,8 @@ export class MeetWatcher {
   private constructor(private readonly child: ChildProcessWithoutNullStreams) {}
 
   static start(callbacks: MeetWatchCallbacks, dumpFile: string): MeetWatcher | null {
-    const helper = desktopHelper('marola-meet-speakers')
-    if (!existsSync(helper)) return null
+    const helper = platform.helper('marola-meet-speakers')
+    if (!helper) return null
     const args = ['--dump', dumpFile]
     // For the tests with a page that imitates Meet or Teams, and to change the HTML classes without
     // recompiling when Meet changes.

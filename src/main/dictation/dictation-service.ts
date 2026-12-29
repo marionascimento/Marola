@@ -15,7 +15,7 @@ import type {
   DictationStatus,
   TranscriptSegment
 } from '../../shared/types'
-import { rms } from '../audio/system-audio'
+import { rms } from '../audio/level'
 import type { Transcriber } from '../transcription/types'
 import type { TranscriptionWorker } from '../transcription/worker-client'
 import type { DictationHelperCallbacks, HelperStatus, PasteResult } from './dictation-helper'

@@ -1,5 +1,4 @@
-import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, safeStorage, systemPreferences, type WebContents } from 'electron'
-import { execFile } from 'node:child_process'
+import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, safeStorage, type WebContents } from 'electron'
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -37,7 +36,7 @@ import {
   type RecordRequest
 } from '../shared/types'
 import { appMenu } from './app-menu'
-import { rms, SystemAudioCapture } from './audio/system-audio'
+import { rms } from './audio/level'
 import { WavWriter } from './audio/wav-writer'
 import { createAiProvider } from './ai'
 import { findClaudeBinary, listClaudeAccounts } from './ai/claude-code'
@@ -52,9 +51,9 @@ import { DictationPill } from './dictation/dictation-pill'
 import { DictationService } from './dictation/dictation-service'
 import { diarize } from './diarization'
 import { logToFile } from './log'
-import { HIDDEN_FLAG, LoginItem } from './login-item'
 import { MeetingSession } from './meeting'
 import { isPackaged } from './packaged'
+import { HIDDEN_FLAG, platform, type SystemAudio } from './platform'
 import type { EngineName } from './transcription/engine'
 import { PARAKEET_DIR, SILERO_VAD_FILE } from './transcription/models'
 import type { TranscriberOptions } from './transcription/vad-transcriber'
@@ -82,12 +81,8 @@ if (!primaryInstance) app.quit()
 // ask for.
 const fakeMedia = app.commandLine.hasSwitch('use-fake-device-for-media-stream')
 // "Open at login" (Settings): the login item opens this same executable and, for the development app, the
-// project folder too. Opened that way, the app stays only in the menu bar. MAROLA_LAUNCH_AGENTS: another
-// folder for the tests, instead of ~/Library/LaunchAgents.
-const loginItem = new LoginItem(process.env.MAROLA_LAUNCH_AGENTS ?? path.join(os.homedir(), 'Library', 'LaunchAgents'), [
-  process.execPath,
-  ...(isPackaged ? [] : [app.getAppPath()])
-])
+// project folder too. Opened that way, the app stays only in the menu bar.
+const loginItem = platform.loginItem([process.execPath, ...(isPackaged ? [] : [app.getAppPath()])])
 const openedHidden = process.argv.includes(HIDDEN_FLAG)
 
 let store: MeetingStore
@@ -151,7 +146,7 @@ let pendingSwitch: { previousTitle: string | undefined; at: number } | null = nu
 // screen.
 let quietStart: { app: string | null; timer: ReturnType<typeof setTimeout> } | null = null
 const QUIET_START_MS = 30_000
-let systemAudio: SystemAudioCapture | null = null
+let systemAudio: SystemAudio | null = null
 // System audio of the current meeting, in a temporary WAV used only for diarization.
 let systemRecording: WavWriter | null = null
 // Diarizations in progress by meeting; the notes wait for theirs to finish.
@@ -179,21 +174,6 @@ let earlyAudio: Record<AudioChannel, { samples: Float32Array; at: number }[]> | 
 // microphone stays out of the meeting, and the room audio continues.
 let micMuted = false
 
-// System audio capturer (native/audio-tap). In the packaged app it goes in Resources.
-function audioTapPath(): string {
-  if (process.env.MAROLA_AUDIO_TAP) return process.env.MAROLA_AUDIO_TAP
-  return isPackaged
-    ? path.join(process.resourcesPath, 'marola-audio-tap')
-    : path.join(app.getAppPath(), 'native', 'audio-tap', '.build', 'release', 'marola-audio-tap')
-}
-
-// Parakeet Ultra executable (native/speech). In the packaged app it goes in Resources.
-function ultraHelperPath(): string {
-  return isPackaged
-    ? path.join(process.resourcesPath, 'marola-transcriber')
-    : path.join(app.getAppPath(), 'native', 'speech', '.build', 'release', 'marola-transcriber')
-}
-
 // The engine chosen in Settings.
 function transcriptionEngine(): EngineName {
   return store.getSettings().engine
@@ -203,7 +183,7 @@ function transcriptionEngine(): EngineName {
 // (sherpa engine only).
 function transcriberOptions(participants?: unknown): TranscriberOptions {
   const hotwords = [...splitTerms(store.getSettings().vocabulary), ...splitTerms(participants)]
-  return { modelsDir, engine: transcriptionEngine(), ultraHelper: ultraHelperPath(), hotwords }
+  return { modelsDir, engine: transcriptionEngine(), ultraHelper: platform.helper('marola-transcriber') ?? undefined, hotwords }
 }
 
 // Leaves a transcription process ready for the next meeting. Without the models it does nothing: the error
@@ -237,18 +217,8 @@ function ensureModels(engine: EngineName): void {
     const command = `npm run models:${isPackaged ? 'install' : 'download'}${engine === 'sherpa' ? ' -- --sherpa' : ''}`
     throw new Error(t('Transcription models not found in {folder}. Run: {command}', { folder: modelsDir, command }))
   }
-  if (engine === 'ultra' && !existsSync(ultraHelperPath())) {
+  if (engine === 'ultra' && !platform.helper('marola-transcriber')) {
     throw new Error(t('Parakeet Ultra transcriber not found. Run: npm run native:build'))
-  }
-}
-
-async function ensureMicrophoneAccess(): Promise<void> {
-  if (process.platform !== 'darwin' || fakeMedia) return
-  const status = systemPreferences.getMediaAccessStatus('microphone')
-  const granted =
-    status === 'not-determined' ? await systemPreferences.askForMediaAccess('microphone') : status === 'granted'
-  if (!granted) {
-    throw new Error(t('No permission to use the microphone. Allow it in System Settings > Privacy & Security > Microphone.'))
   }
 }
 
@@ -308,7 +278,7 @@ async function startRecording(
   let abandoned = false
   try {
     ensureModels(transcriptionEngine())
-    await ensureMicrophoneAccess()
+    if (!fakeMedia) await platform.ensureMicrophoneAccess()
     if (previous) store.reopenMeeting(previous.id)
     const meetingId =
       previous?.id ??
@@ -612,7 +582,7 @@ function isTeamsPage(url: string | null | undefined): boolean {
 
 // With the fake executable of the tests, the permission does not apply.
 function meetAccess(): boolean {
-  return !!process.env.MAROLA_MEET_SPEAKERS || systemPreferences.isTrustedAccessibilityClient(false)
+  return !!process.env.MAROLA_MEET_SPEAKERS || platform.accessibility(false)
 }
 
 // Gives the voices the name of whoever was speaking in the call and fills in empty participants with the
@@ -737,7 +707,7 @@ function registerSettingsIpc(): void {
   ipcMain.handle('marola:settings-get', () => store.getSettings())
   // The name was already read when the app opened (accountName); it is read again only if it has not arrived
   // yet.
-  ipcMain.handle('marola:user-name', async () => (accountName || (await userFullName())).split(/\s+/)[0] ?? '')
+  ipcMain.handle('marola:user-name', async () => (accountName || (await platform.userFullName())).split(/\s+/)[0] ?? '')
   ipcMain.handle('marola:settings-claude-dir', (_event, configDir: unknown) => {
     const home = os.homedir()
     const valid =
@@ -814,7 +784,7 @@ function registerSettingsIpc(): void {
   })
   ipcMain.handle('marola:meet-access', () => meetAccess())
   // macOS shows the request (with the shortcut to System Settings) only if the permission was not given yet.
-  ipcMain.handle('marola:meet-access-request', () => systemPreferences.isTrustedAccessibilityClient(true))
+  ipcMain.handle('marola:meet-access-request', () => platform.accessibility(true))
   ipcMain.handle('marola:calendar-get', () => {
     void callAlerts?.refreshCalendar()
     return callAlerts?.getCalendar() ?? { status: 'unavailable', events: [] }
@@ -1053,7 +1023,7 @@ function startSystemAudio(sender: WebContents): void {
   let peak = 0
   let withSound = 0
   try {
-    systemAudio = SystemAudioCapture.start(audioTapPath(), {
+    systemAudio = platform.startSystemAudio({
       onBlock: (samples) => {
         // The diarization WAV gets the same silence as the transcriber, so both stay aligned.
         const silence = acceptAudio('system', samples)
@@ -1096,10 +1066,7 @@ function createWindow(show = true): BrowserWindow {
     minWidth: 360,
     minHeight: 480,
     title: 'Marola',
-    // No title bar: the window buttons sit over the top of the sidebar, and the bar of each screen drags the
-    // window.
-    titleBarStyle: 'hidden',
-    trafficLightPosition: { x: 18, y: 20 },
+    ...platform.windowChrome,
     // Same color as the interface background, to avoid a white flash when opening in dark mode.
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f0f12' : '#fafaf9',
     webPreferences: {
@@ -1130,16 +1097,6 @@ function createWindow(show = true): BrowserWindow {
     if (mainWindow === window) mainWindow = null
   })
   return window
-}
-
-// Full name of the macOS account: the first name goes in the greeting of the home screen, and the full one
-// removes the user from the Teams tiles (accountName).
-function userFullName(): Promise<string> {
-  return new Promise((resolve) => {
-    execFile('id', ['-F'], { timeout: 2_000 }, (error, stdout) => {
-      resolve((error ? '' : stdout.trim()) || os.userInfo().username)
-    })
-  })
 }
 
 // The interface (renderer); with `hash`, another screen of the same bundle, like the call alert.
@@ -1430,7 +1387,7 @@ app.whenReady().then(() => {
   applyLanguage()
   const interrupted = store.closeInterrupted()
   if (interrupted > 0) console.log(`[marola] ${interrupted} interrupted meetings were closed`)
-  void userFullName().then((name) => (accountName = name))
+  void platform.userFullName().then((name) => (accountName = name))
   registerMeetingIpc()
   registerSettingsIpc()
   registerLanguageIpc()

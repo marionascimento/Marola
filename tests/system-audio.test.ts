@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { SystemAudioCapture } from '../src/main/audio/system-audio'
+import { SystemAudioCapture } from '../src/main/platform/mac/system-audio'
 
 // Fake capturer in Node, in place of marola-audio-tap. The first time (without the mark file), it sends
 // two blocks and hangs, like a capturer whose headset ran out of battery; after that, it sends one
