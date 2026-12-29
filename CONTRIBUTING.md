@@ -30,12 +30,20 @@ Tests use a temporary data folder (`MAROLA_DATA_DIR`) and never touch your meeti
 
 ### On Windows
 
-Support is being built ([#6](https://github.com/marionascimento/Marola/issues/6)): recording, transcription and notes. Calendar, call alerts, dictation, telling voices apart and Parakeet Ultra need the Swift helpers and are hidden. With Node.js and Git installed, in Git Bash:
+Recording, transcription and notes work ([#6](https://github.com/marionascimento/Marola/issues/6)). Calendar, call alerts, dictation, telling voices apart and Parakeet Ultra need the Swift helpers and are hidden. With Node.js and Git installed, in Git Bash:
 
 ```bash
 npm install && npx install-electron
 npm run dev
 ```
+
+`npm run package:win` creates the installer and the `.zip` in `dist/`.
+
+### Releasing
+
+1. In a pull request, set the version in `package.json`, `CHANGELOG.md` and the download links of both READMEs. `node scripts/check-release.mjs v<version>` checks them.
+2. After the merge, push the tag `v<version>`. The [release workflow](.github/workflows/release.yml) builds the files, the checksums and the attestations, and leaves them in a draft release.
+3. Try the files of the draft and publish it. A version with a hyphen, such as `0.2.0-beta.1`, is a pre-release.
 
 ## Where things are
 

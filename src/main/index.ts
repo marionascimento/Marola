@@ -76,6 +76,9 @@ const dataDir = app.getPath('userData')
 // Single instance: opening the app again brings the existing window forward. Two instances would compete for
 // the database and the microphone, each with its own meeting.
 const primaryInstance = app.requestSingleInstanceLock()
+// The id of the installer's shortcut (appId in electron-builder.yml), so that Windows sees a single app in the
+// taskbar. It also names the login item, which build/installer.nsh removes. Nothing on the Mac.
+if (isPackaged) app.setAppUserModelId('local.marola.app')
 if (!primaryInstance) app.quit()
 // With Chromium's fake microphone (automated test in scripts/e2e-live.mjs) there is no macOS permission to
 // ask for.

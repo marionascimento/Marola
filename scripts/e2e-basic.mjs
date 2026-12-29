@@ -101,6 +101,11 @@ async function main() {
     await page.evaluate("document.querySelector('#nav-settings')?.click()")
     await sleep(500)
     await page.shot('basic-4-settings')
+    // Changes the computer: only from scripts/test-installer.mjs, in CI.
+    if (process.env.MAROLA_E2E_LOGIN_ITEM) {
+      await page.evaluate('window.marola.setOpenAtLogin(true)')
+      check(await page.evaluate('window.marola.getOpenAtLogin()'), 'open at login turns on')
+    }
     page.close()
   } catch (error) {
     fail(error)

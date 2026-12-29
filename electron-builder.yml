@@ -1,9 +1,12 @@
-# Packages Marola. `npm run package:win`, on Windows, creates a .zip in dist/, not signed. `npm run package`, on
+# Packages Marola. `npm run package:win`, on Windows, creates an installer and a .zip in dist/, not signed.
+# `npm run package:dmg`, on macOS, creates the .dmg of the releases. `npm run package`, on
 # macOS, creates dist/mac-arm64/Marola.app for local use: signed with the local certificate "Marola Local"
 # (scripts/sign.sh), not notarized.
 appId: local.marola.app
 productName: Marola
 copyright: Marola contributors
+# The release workflow publishes (.github/workflows/release.yml), and there is no automatic update.
+publish: null
 directories:
   output: dist
 files:
@@ -58,7 +61,21 @@ mac:
     NSCalendarsFullAccessUsageDescription: Marola reads your calendar to fill in meeting titles and participants and to let you know when one starts.
 win:
   target:
+    - target: nsis
+      arch: [x64]
     - target: zip
       arch: [x64]
   icon: resources/icon.png
   artifactName: Marola-${version}-windows-x64.${ext}
+# One click, for the current user, with no administrator password. Extra steps in build/installer.nsh.
+nsis:
+  oneClick: true
+  perMachine: false
+  # Uninstalling keeps the meetings.
+  deleteAppDataOnUninstall: false
+  differentialPackage: false
+  artifactName: Marola-Setup-${version}-windows-x64.${ext}
+dmg:
+  title: Marola
+  writeUpdateInfo: false
+  artifactName: Marola-${version}-macos-${arch}.${ext}

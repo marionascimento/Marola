@@ -63,9 +63,9 @@ jobs:
           path: models
           key: sherpa-files-${{ hashFiles('src/main/transcription/model-files.ts') }}
       - run: npm run package:win
-      # In the packaged app: downloads the model, when it is not in the cache, and records a meeting with a fake
-      # microphone.
-      - run: node scripts/e2e-basic.mjs dist/win-unpacked
+      # Installs Marola. In the installed app: downloads the model, when it is not in the cache, and records a
+      # meeting with a fake microphone. Then uninstalls it.
+      - run: node scripts/test-installer.mjs
         env:
           MAROLA_E2E_SHOTS: ${{ runner.temp }}\shots
       - uses: actions/upload-artifact@v6
@@ -77,6 +77,8 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: windows-app
-          path: dist/*.zip
+          path: |
+            dist/Marola-*.exe
+            dist/Marola-*.zip
           compression-level: 0
           retention-days: 14
