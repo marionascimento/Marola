@@ -23,12 +23,14 @@ export function cutClips(tmp, ranges) {
   return clips
 }
 
+const executableOf = (app) => (process.platform === 'win32' ? path.join(app, 'Marola.exe') : path.join(app, 'Contents', 'MacOS', 'Marola'))
+
 // Opens the app from this folder, or the packaged one, with the data in <tmp>/data. `env` adds to the
 // environment (the files that drive each fake).
 export function launchApp({ tmp, clips, port, env = {}, electronArgs = [], packagedApp = null }) {
   const data = prepareDataDir(path.join(tmp, 'data'))
   return spawn(
-    packagedApp ? path.join(packagedApp, 'Contents', 'MacOS', 'Marola') : electronPath,
+    packagedApp ? executableOf(packagedApp) : electronPath,
     [
       ...electronArgs,
       ...(packagedApp ? [] : [ROOT]),

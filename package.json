@@ -46,6 +46,7 @@
     "models:download": "bash scripts/download-models.sh",
     "models:install": "bash scripts/install-models.sh",
     "package": "npm run native:build && electron-vite build && electron-builder --mac && scripts/sign.sh dist/mac-arm64/Marola.app",
+    "package:win": "electron-vite build && electron-builder --win --publish never",
     "sample:ptbr": "bash scripts/make-sample-ptbr.sh",
     "sample:en": "bash scripts/make-sample-en.sh",
     "bench": "tsx scripts/bench-transcribe.ts",

@@ -6,6 +6,7 @@
 // - notes and questions: scripts/fake-claude.mjs;
 // - the path of the models has an accent, as in the profile of a person called João.
 // Usage: npm run e2e:basic  (builds first; needs npm run models:download -- --sherpa)
+// or, for the packaged app: node scripts/e2e-basic.mjs <Marola.app, or the win-unpacked folder>
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -29,6 +30,7 @@ async function main() {
     tmp,
     clips: { mic: VOICE, system: VOICE },
     port: PORT,
+    packagedApp: process.argv[2] ? path.resolve(process.argv[2]) : null,
     env: {
       MAROLA_MODELS_DIR: models,
       MAROLA_FAKE_CALL_DELAY: '9999',
