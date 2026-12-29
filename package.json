@@ -1,0 +1,83 @@
+{
+  "name": "marola",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Meeting notes for macOS: local transcription, written up by the AI you already use",
+  "keywords": [
+    "meeting-notes",
+    "transcription",
+    "speech-to-text",
+    "macos",
+    "apple-silicon",
+    "electron",
+    "mcp",
+    "claude",
+    "codex",
+    "granola-alternative"
+  ],
+  "homepage": "https://github.com/marionascimento/marola-app",
+  "bugs": "https://github.com/marionascimento/marola-app/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marionascimento/marola-app.git"
+  },
+  "license": "MIT",
+  "author": "Mario Nascimento",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit --composite false -p tsconfig.node.json && tsc --noEmit --composite false -p tsconfig.web.json",
+    "native:build": "swift build -c release --package-path native/audio-tap && swift build -c release --package-path native/speech && swift build -c release --package-path native/desktop",
+    "start:mac": "npm run native:build && electron-vite build && scripts/dev-app.sh && osascript -e 'if application id \"local.marola.dev\" is running then tell application id \"local.marola.dev\" to quit' && open -n -W \".dev/Marola.app\" --args \"$PWD\"",
+    "demo": "electron-vite build && tsx scripts/demo.ts",
+    "check:real": "electron-vite build && scripts/dev-app.sh && node scripts/check-real.mjs",
+    "check:meet": "npm run native:build && electron-vite build && scripts/dev-app.sh && node scripts/check-meet.mjs",
+    "check:teams": "npm run native:build && electron-vite build && scripts/dev-app.sh && node scripts/check-meet.mjs --teams",
+    "check:dictation": "npm run native:build && electron-vite build && scripts/dev-app.sh && node scripts/check-dictation.mjs",
+    "check:headset": "npm run native:build && electron-vite build && scripts/dev-app.sh && node scripts/check-headset.mjs",
+    "e2e": "electron-vite build && node scripts/e2e-live.mjs",
+    "e2e:switch": "electron-vite build && node scripts/e2e-call-switch.mjs",
+    "e2e:mute": "electron-vite build && node scripts/e2e-mic-mute.mjs",
+    "e2e:tray": "electron-vite build && node scripts/e2e-tray.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "models:download": "bash scripts/download-models.sh",
+    "models:install": "bash scripts/install-models.sh",
+    "package": "npm run native:build && electron-vite build && electron-builder --mac && scripts/sign.sh dist/mac-arm64/Marola.app",
+    "sample:ptbr": "bash scripts/make-sample-ptbr.sh",
+    "sample:en": "bash scripts/make-sample-en.sh",
+    "bench": "tsx scripts/bench-transcribe.ts",
+    "notes": "tsx scripts/generate-notes.ts",
+    "icon": "electron scripts/make-icon.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "sherpa-onnx-node": "1.13.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource-variable/sora": "5.3.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "electron": "44.13.3",
+    "electron-builder": "26.18.1",
+    "electron-vite": "5.0.0",
+    "lucide-react": "1.54.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "7.3.8"
+  },
+  "overrides": {
+    "sherpa-onnx-darwin-arm64": "1.13.8",
+    "sherpa-onnx-darwin-x64": "1.13.8"
+  }
+}

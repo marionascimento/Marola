@@ -1,0 +1,15 @@
+Luciana|Bom dia, pessoal. Vamos começar a daily de hoje. Quem quer começar?
+Eddy|Eu começo. Ontem terminei a integração com o Azure Boards e subi o pull request para revisão.
+Eddy|Hoje vou corrigir os testes que quebraram no pipeline e, se der tempo, começo a tela de relatórios.
+Luciana|Ótimo. Alguém consegue revisar o pull request do Eddy ainda hoje?
+Flo|Eu reviso depois do almoço. Mas antes preciso fechar o levantamento dos custos de infraestrutura.
+Flo|Os custos de setembro ficaram quinze por cento acima do orçamento, principalmente por causa do banco de dados.
+Luciana|Isso precisa ir para a reunião de quinta com a diretoria. Flo, você prepara um resumo?
+Flo|Preparo, sim. Envio para você até quarta-feira no fim do dia.
+Reed|Do meu lado, o deploy da nova versão foi adiado. Encontramos um problema de desempenho no banco.
+Reed|As consultas da tela de clientes estão levando mais de oito segundos para carregar.
+Luciana|E qual é o impacto para o cliente?
+Reed|Por enquanto nenhum, porque a versão nova ainda não foi para produção. Mas não dá para liberar assim.
+Eddy|Eu posso ajudar com isso. Já vi esse problema antes, normalmente é falta de índice nas tabelas.
+Luciana|Então está combinado. Eddy e Reed investigam o banco hoje, e amanhã a gente decide se o deploy sai na sexta.
+Luciana|Mais algum ponto? Não? Então obrigada a todos e até amanhã.

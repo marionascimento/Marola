@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>(2) Calendar | Architecture alignment | Microsoft Teams</title>
+    <!-- Imitates a Teams call in Chrome for npm run check:teams, with what marola-meet-speakers looks for:
+         each tile is a menu item, the name is in a label with the class vdi-occlusion and the outline gets
+         vdi-frame-occlusion on whoever is speaking. The rest imitates what must not become a name: the
+         meeting toolbar (also vdi-occlusion, but outside a menu item), the person's own video (an image)
+         and the chat. The classes with generated code (___1uct1ls, f22iagw) are like the ones in Teams and
+         cannot be used as markers. Chrome only exposes to Accessibility the divs with a position (or a
+         role). The microphone button has the id microphone-button and the label "Ativar mudo do microfone"
+         ("Mute mic" in English) while the microphone is open; mute(true) changes the label and mounts the
+         button again, 300 ms after removing it, as Teams does. The labels are in Portuguese or, with
+         ?lang=en, in English. -->
+    <style>
+      body { margin: 0; background: #1f1f1f; color: #fff; font: 15px system-ui, sans-serif; }
+      .toolbar { position: relative; display: flex; gap: 8px; padding: 8px; background: #292929; }
+      .grid { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 8px; height: 70vh; }
+      .tile { position: relative; background: #333; border-radius: 8px; display: grid; place-items: center; }
+      .avatar { position: relative; width: 96px; height: 96px; border-radius: 50%; background: #5b5fc7; }
+      .label { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; background: #0008; padding: 2px 6px; border-radius: 4px; }
+      .outline { position: absolute; inset: 0; border-radius: 8px; pointer-events: none; }
+      .outline.vdi-frame-occlusion { box-shadow: inset 0 0 0 3px #7f85f5; }
+      .me { position: absolute; right: 16px; bottom: 16px; width: 200px; height: 112px; background: #444; }
+      .chat { position: relative; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar fui-Flex vdi-occlusion" role="toolbar" aria-label="Controles de reunião" data-en="Meeting controls">
+      <button>Chat</button>
+      <button data-en-text="People">Pessoas</button>
+      <button aria-label="Mais" data-en="More" data-en-text="More" aria-haspopup="menu">Mais</button>
+      <button id="video-button" aria-label="Desativar câmera" data-en="Turn camera off" data-en-text="Camera">Câmera</button>
+      <button id="microphone-button" aria-label="Ativar mudo do microfone" data-en="Mute mic" data-en-text="Mic">Microfone</button>
+      <button id="hangup-button" aria-label="Sair" data-en="Leave" data-en-text="Leave">Sair</button>
+      <span style="position: relative">06:14</span>
+    </div>
+    <main class="grid">
+      <div class="tile fui-Flex ___1uct1ls f22iagw" role="menuitem" data-person="ana"
+        aria-label="Ana Souza, O menu de contexto está disponível" data-en="Ana Souza, Context menu is available">
+        <div class="avatar fui-Primitive bkg_YW5h"></div>
+        <div class="label fui-Flex vdi-occlusion">
+          <div class="fui-Flex" style="position: relative"><span>Ana Souza</span></div>
+          <button aria-label="Mais opções" data-en="More options">⋯</button>
+        </div>
+        <div class="outline fui-Flex ___dv8x4j0"></div>
+      </div>
+      <div class="tile fui-Flex ___1uct1ls f22iagw" role="menuitem" data-person="bruno"
+        aria-label="Bruno Lima Não verificado, O menu de contexto está disponível"
+        data-en="Bruno Lima Unverified, Context menu is available">
+        <div class="avatar fui-Primitive bkg_YnJ1"></div>
+        <div class="label fui-Flex vdi-occlusion">
+          <div class="fui-Flex" style="position: relative"><span>Bruno Lima</span></div>
+          <div class="fui-Flex" style="position: relative" role="img" aria-label="Não verificado" data-en="Unverified"></div>
+          <button aria-label="Mais opções" data-en="More options">⋯</button>
+        </div>
+        <div class="outline fui-Flex ___dv8x4j0"></div>
+      </div>
+      <div class="me" role="img" aria-label="Vídeo de mim mesmo, Diego Rocha, Mudo desativado" data-en="My video, Diego Rocha, Unmuted"></div>
+    </main>
+    <section class="chat" aria-label="Chat da reunião" data-en="Meeting chat">
+      <div style="position: relative"><span>Carla Dias</span> <span data-en-text="Good morning, joining now">Bom dia, já entro</span></div>
+    </section>
+    <script>
+      // Labels in Portuguese, as in the page above; with ?lang=en, in English.
+      const ENGLISH = new URLSearchParams(location.search).get('lang') === 'en'
+      if (ENGLISH) {
+        document.documentElement.lang = 'en'
+        for (const element of document.querySelectorAll('[data-en]')) element.setAttribute('aria-label', element.dataset.en)
+        for (const element of document.querySelectorAll('[data-en-text]')) element.textContent = element.dataset.enText
+      }
+      // The check lights up the outline of whoever speaks: speak('ana'), speak('bruno') or speak(null).
+      function speak(person) {
+        for (const tile of document.querySelectorAll('.tile')) {
+          tile.querySelector('.outline').classList.toggle('vdi-frame-occlusion', tile.dataset.person === person)
+        }
+      }
+      // Mutes and unmutes the person: mute(true) or mute(false).
+      // As in Teams, the button goes away and comes back mounted again (here, 300 ms later).
+      function mute(on) {
+        const old = document.querySelector('#microphone-button')
+        const next = old.cloneNode(true)
+        next.setAttribute('aria-label', ENGLISH ? `${on ? 'Unmute' : 'Mute'} mic` : `${on ? 'Desativar' : 'Ativar'} mudo do microfone`)
+        const after = old.nextElementSibling
+        old.remove()
+        setTimeout(() => after.before(next), 300)
+      }
+    </script>
+  </body>
+</html>

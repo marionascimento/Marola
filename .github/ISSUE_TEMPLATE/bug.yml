@@ -1,0 +1,38 @@
+name: Bug report
+description: Something does not work as it should (English or Portuguese)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include real transcripts, notes, names or your database.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      placeholder: "1. Open...\n2. Click..."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Mac, macOS and Marola version
+      placeholder: M3, macOS 26.6, Marola 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: AI provider
+      options: [Claude Code, Codex, Anthropic API, OpenAI or compatible, Does not matter]
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Relevant lines of ~/Library/Application Support/marola/marola.log. Check them for personal information first.
+      render: text

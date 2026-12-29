@@ -1,0 +1,4 @@
+/* Permission texts in Brazilian Portuguese (English: electron-builder.yml and scripts/dev-app.sh). */
+"NSMicrophoneUsageDescription" = "O Marola transcreve o que você fala nas reuniões.";
+"NSAudioCaptureUsageDescription" = "O Marola transcreve o áudio do sistema durante as reuniões, como a voz dos outros participantes da call.";
+"NSCalendarsFullAccessUsageDescription" = "O Marola lê a sua agenda para dar título e participantes às reuniões e avisar quando uma começar.";

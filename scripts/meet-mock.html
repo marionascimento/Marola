@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meet - Architecture alignment</title>
+    <!-- Imitates the tile grid of Google Meet for npm run check:meet, with the classes that
+         marola-meet-speakers looks for: dkjMxf on the tile, aGWPv on the person's own video and kssMZb on
+         whoever is speaking. The texts look like the ones in Meet: the avatar initial, the name and the
+         buttons, in Portuguese or, with ?lang=en, in English. Chrome only exposes to Accessibility the
+         divs with a position (or a role): without `position`, the one of the person's own video leaves
+         the tree and its class is not seen. The microphone button in the toolbar says what it does
+         ("Desativar microfone" / "Turn off microphone" while it is open, "Ativar microfone" / "Turn on
+         microphone" while muted); the one that mutes someone else, in the people list, is not the
+         person's own. -->
+    <style>
+      body { margin: 0; background: #202124; color: #fff; font: 15px system-ui, sans-serif; }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px; height: 100vh; box-sizing: border-box; }
+      .dkjMxf { position: relative; background: #3c4043; border-radius: 8px; display: grid; place-items: center; }
+      .avatar { width: 96px; height: 96px; border-radius: 50%; background: #5f6368; display: grid; place-items: center; font-size: 40px; }
+      .name { position: absolute; left: 12px; bottom: 10px; }
+      .options { position: absolute; right: 8px; top: 8px; background: none; border: 0; color: #fff; }
+      .indicator { position: absolute; left: 12px; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: #5f6368; }
+      .indicator.kssMZb { background: #8ab4f8; }
+      .aGWPv { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+      .toolbar { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 8px; }
+      .people { position: fixed; right: 12px; top: 12px; }
+    </style>
+  </head>
+  <body>
+    <main class="grid">
+      <div class="dkjMxf" data-person="ana">
+        <div class="avatar">A</div>
+        <div class="name"><span>Ana Souza</span></div>
+        <button class="options" aria-label="Mais opções para Ana Souza" data-en="More options for Ana Souza">⋮</button>
+        <div class="indicator" role="img" aria-label="Indicador de áudio" data-en="Audio indicator"></div>
+      </div>
+      <div class="dkjMxf" data-person="bruno">
+        <div class="avatar">B</div>
+        <div class="name"><span>Bruno Lima</span></div>
+        <button class="options" aria-label="Mais opções para Bruno Lima" data-en="More options for Bruno Lima">⋮</button>
+        <div class="indicator" role="img" aria-label="Indicador de áudio" data-en="Audio indicator"></div>
+      </div>
+      <div class="dkjMxf" data-person="me">
+        <div class="aGWPv" data-video="self">
+          <div class="avatar">D</div>
+          <div class="name"><span>Diego Rocha</span></div>
+          <div class="indicator" role="img" aria-label="Indicador de áudio" data-en="Audio indicator"></div>
+        </div>
+      </div>
+    </main>
+    <section class="people" aria-label="Pessoas" data-en="People">
+      <button aria-label="Desativar o microfone de Bruno Lima" data-en="Mute Bruno Lima's microphone" data-en-text="Mute">Silenciar</button>
+    </section>
+    <div class="toolbar" role="toolbar" aria-label="Controles da chamada" data-en="Call controls">
+      <button id="mic" aria-label="Desativar microfone (⌘ + d)" data-en="Turn off microphone (⌘ + d)" data-en-text="Microphone" data-is-muted="false">Microfone</button>
+      <button aria-label="Desativar câmera (⌘ + e)" data-en="Turn off camera (⌘ + e)" data-en-text="Camera">Câmera</button>
+      <button aria-label="Sair da chamada" data-en="Leave call" data-en-text="Leave">Sair</button>
+    </div>
+    <script>
+      // Labels in Portuguese, as in the page above; with ?lang=en, in English.
+      const ENGLISH = new URLSearchParams(location.search).get('lang') === 'en'
+      if (ENGLISH) {
+        document.documentElement.lang = 'en'
+        for (const element of document.querySelectorAll('[data-en]')) element.setAttribute('aria-label', element.dataset.en)
+        for (const element of document.querySelectorAll('[data-en-text]')) element.textContent = element.dataset.enText
+      }
+      // The check lights up the speaking indicator of someone: speak('ana'), speak('bruno') or speak(null).
+      function speak(person) {
+        for (const tile of document.querySelectorAll('.dkjMxf')) {
+          tile.querySelector('.indicator').classList.toggle('kssMZb', tile.dataset.person === person)
+        }
+      }
+      // Mutes and unmutes the person: mute(true) or mute(false).
+      function mute(on) {
+        const mic = document.querySelector('#mic')
+        const label = ENGLISH ? `Turn ${on ? 'on' : 'off'} microphone` : `${on ? 'Ativar' : 'Desativar'} microfone`
+        mic.setAttribute('aria-label', `${label} (⌘ + d)`)
+        mic.dataset.isMuted = String(on)
+      }
+    </script>
+  </body>
+</html>

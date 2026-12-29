@@ -1,0 +1,56 @@
+# Packages Marola as a macOS app for local use: signed with the local certificate "Marola Local"
+# (scripts/sign.sh), not notarized. `npm run package` creates dist/mac-arm64/Marola.app.
+appId: local.marola.app
+productName: Marola
+copyright: Marola contributors
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+  # Menu bar icon (the code looks for it in ../../resources from out/main).
+  - resources/**
+# The sherpa native addon and the onnxruntime dylibs do not load from inside the .asar.
+asarUnpack:
+  - node_modules/sherpa-onnx-node/**
+  - node_modules/sherpa-onnx-darwin-arm64/**
+# Native executables (native/); the app looks for them in Resources.
+extraResources:
+  - from: native/audio-tap/.build/release/marola-audio-tap
+    to: marola-audio-tap
+  # The FluidAudio_FluidAudio.bundle built alongside is left out: only FluidAudio's TTS uses it, and
+  # codesign cannot sign its data files.
+  - from: native/speech/.build/release/marola-diarizer
+    to: marola-diarizer
+  - from: native/speech/.build/release/marola-transcriber
+    to: marola-transcriber
+  - from: native/desktop/.build/release/marola-calendar
+    to: marola-calendar
+  - from: native/desktop/.build/release/marola-call-watch
+    to: marola-call-watch
+  - from: native/desktop/.build/release/marola-meet-speakers
+    to: marola-meet-speakers
+  - from: native/desktop/.build/release/marola-dictation
+    to: marola-dictation
+  # Permission texts in Brazilian Portuguese; the English ones are in extendInfo below.
+  - from: build/pt_BR.lproj/InfoPlist.strings
+    to: pt_BR.lproj/InfoPlist.strings
+# sherpa-onnx uses N-API with prebuilt binaries: there is nothing to rebuild for Electron.
+npmRebuild: false
+mac:
+  target:
+    - target: dir
+      arch: [arm64]
+  category: public.app-category.productivity
+  # build/icon.svg rendered on a transparent background by npm run icon (scripts/make-icon.mjs).
+  icon: build/icon.icns
+  # electron-builder does not sign: npm run package signs afterwards with the local certificate "Marola
+  # Local" (scripts/sign.sh), which electron-builder rejects because it is not trusted.
+  identity: null
+  hardenedRuntime: false
+  # Microphone, system audio and calendar; screen recording is not used. Accessibility (call tiles and
+  # dictation) has no text: macOS asks without one.
+  extendInfo:
+    NSMicrophoneUsageDescription: Marola transcribes what you say in meetings.
+    NSAudioCaptureUsageDescription: Marola transcribes system audio during meetings, such as the voices of the other people on the call.
+    NSCalendarsFullAccessUsageDescription: Marola reads your calendar to fill in meeting titles and participants and to let you know when one starts.

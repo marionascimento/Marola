@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+models/
+samples/
+*.log
+.DS_Store
+native/audio-tap/.build/
+native/speech/.build/
+native/desktop/.build/
+.dev/
+*.tsbuildinfo

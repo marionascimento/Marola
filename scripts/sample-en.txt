@@ -1,0 +1,15 @@
+Samantha|Good morning, everyone. Let's start today's daily. Who wants to go first?
+Eddy|I'll go first. Yesterday I finished the Azure Boards integration and opened the pull request for review.
+Eddy|Today I'm going to fix the tests that broke in the pipeline and, if there's time, start on the reports screen.
+Samantha|Great. Can anyone review Eddy's pull request today?
+Flo|I'll review it after lunch. But first I need to finish the infrastructure cost report.
+Flo|September costs came in fifteen percent over budget, mainly because of the database.
+Samantha|That needs to go to Thursday's meeting with the board. Flo, can you prepare a summary?
+Flo|Yes, I will. I'll send it to you by the end of the day on Wednesday.
+Reed|On my side, the deploy of the new version was postponed. We found a performance problem in the database.
+Reed|The queries on the members screen are taking more than eight seconds to load.
+Samantha|And what is the impact on the client?
+Reed|None for now, because the new version hasn't gone to production yet. But we can't release it like this.
+Eddy|I can help with that. I've seen this problem before, it's usually a missing index on the tables.
+Samantha|Then it's settled. Eddy and Reed look into the database today, and tomorrow we decide whether the deploy goes out on Friday.
+Samantha|Anything else? No? Then thank you all, and see you tomorrow.
