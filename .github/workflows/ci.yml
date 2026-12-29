@@ -15,7 +15,8 @@ concurrency:
 jobs:
   test:
     name: Types and unit tests
-    runs-on: macos-latest
+    # Linux starts right away; the Mac runners can take long. The tests that need macOS run in the job below.
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -37,6 +38,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
       - run: npm run native:build
 
   windows:
