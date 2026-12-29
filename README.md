@@ -39,8 +39,8 @@ The interface is in English and Brazilian Portuguese. Transcription supports the
 ## Install
 
 ```bash
-git clone https://github.com/marionascimento/marola.git
-cd marola
+git clone https://github.com/marionascimento/Marola.git
+cd Marola
 npm install
 npm run native:build       # Swift helpers: system audio, transcription, calendar...
 npm run models:download    # about 600 MB

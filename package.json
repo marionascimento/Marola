@@ -15,11 +15,11 @@
     "codex",
     "granola-alternative"
   ],
-  "homepage": "https://github.com/marionascimento/marola",
-  "bugs": "https://github.com/marionascimento/marola/issues",
+  "homepage": "https://github.com/marionascimento/Marola",
+  "bugs": "https://github.com/marionascimento/Marola/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/marionascimento/marola.git"
+    "url": "git+https://github.com/marionascimento/Marola.git"
   },
   "license": "MIT",
   "author": "Mario Nascimento",

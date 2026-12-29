@@ -15,4 +15,4 @@ First public version.
 - MCP server for other agents.
 - Interface in English and Brazilian Portuguese.
 
-[0.1.0]: https://github.com/marionascimento/marola/releases/tag/v0.1.0
+[0.1.0]: https://github.com/marionascimento/Marola/releases/tag/v0.1.0
