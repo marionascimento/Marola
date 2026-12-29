@@ -1,15 +1,15 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { HIDDEN_FLAG } from '../hidden-flag'
+import type { LoginItem } from '../types'
 
-// Opened by the login item: the app starts only in the menu bar icon, without the window.
-export const HIDDEN_FLAG = '--hidden'
 const LABEL = 'local.marola'
 
 // Opens Marola at login: a LaunchAgent in ~/Library/LaunchAgents, which macOS runs with HIDDEN_FLAG when the
 // user logs in. Electron's login item (app.setLoginItemSettings) does not pass arguments on macOS, and the
 // development app (.dev/Marola.app, from npm run start:mac) needs the project path to open Marola instead of
 // an empty Electron. `command` is the app executable plus whatever else it needs.
-export class LoginItem {
+export class LaunchAgent implements LoginItem {
   private readonly file: string
 
   constructor(

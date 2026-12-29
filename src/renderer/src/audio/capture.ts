@@ -17,7 +17,7 @@ export interface Capture {
 }
 
 // Microphone as mono float32 PCM at 16 kHz, in blocks of about 100 ms. System audio does not go through
-// here: it is captured in the main process (src/main/audio/system-audio.ts). `processing` overrides the
+// here: it is captured in the main process (src/main/platform). `processing` overrides the
 // Chromium processing (dictation turns off echo cancellation and automatic gain).
 export async function startMicrophoneCapture(
   onBlock: (samples: Float32Array) => void,

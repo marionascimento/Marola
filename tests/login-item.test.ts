@@ -4,13 +4,14 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { HIDDEN_FLAG, LoginItem, loginPlist } from '../src/main/login-item'
+import { HIDDEN_FLAG } from '../src/main/platform/hidden-flag'
+import { LaunchAgent, loginPlist } from '../src/main/platform/mac/login-item'
 
 test('open at login: the LaunchAgent opens the app hidden, with the project path, and goes away when turned off', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'marola-login-'))
   try {
     const app = '/Users/ana/Projects & Co/Marola/.dev/Marola.app/Contents/MacOS/Marola'
-    const item = new LoginItem(dir, [app, '/Users/ana/Projects & Co/Marola'])
+    const item = new LaunchAgent(dir, [app, '/Users/ana/Projects & Co/Marola'])
     assert.equal(item.enabled(), false)
     item.set(true)
     assert.equal(item.enabled(), true)
@@ -34,7 +35,7 @@ test('open at login: on launch, an item that opens this executable or one that i
   const dir = mkdtempSync(path.join(os.tmpdir(), 'marola-login-'))
   try {
     const file = path.join(dir, 'local.marola.plist')
-    const item = new LoginItem(dir, ['/Users/ana/Marola/.dev/Marola.app/Contents/MacOS/Marola', '/Users/ana/Marola'])
+    const item = new LaunchAgent(dir, ['/Users/ana/Marola/.dev/Marola.app/Contents/MacOS/Marola', '/Users/ana/Marola'])
     // Off stays off.
     item.refresh()
     assert.equal(item.enabled(), false)

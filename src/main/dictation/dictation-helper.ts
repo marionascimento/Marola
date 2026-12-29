@@ -1,10 +1,9 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import readline from 'node:readline'
 import type { DictationContext } from '../../shared/dictation-format'
 import type { DictationKey, KeyEvent } from '../../shared/dictation-keys'
 import { t } from '../../shared/i18n'
-import { desktopHelper } from '../desktop/helpers'
+import { platform } from '../platform'
 
 export interface HelperStatus {
   fnUsage: number | null
@@ -35,8 +34,8 @@ export class DictationHelper {
   private constructor(private readonly child: ChildProcessWithoutNullStreams) {}
 
   static start(callbacks: DictationHelperCallbacks): DictationHelper | null {
-    const executable = desktopHelper('marola-dictation')
-    if (!existsSync(executable)) return null
+    const executable = platform.helper('marola-dictation')
+    if (!executable) return null
     const helper = new DictationHelper(spawn(executable, []))
     readline.createInterface({ input: helper.child.stdout }).on('line', (line) => {
       let event: Record<string, unknown>
