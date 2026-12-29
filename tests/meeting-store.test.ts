@@ -9,10 +9,23 @@ import { MeetingStore } from '../src/main/storage/meeting-store'
 import type { ActionItem, MeetingNotes } from '../src/shared/types'
 
 const dir = mkdtempSync(path.join(os.tmpdir(), 'marola-store-'))
-after(() => rmSync(dir, { recursive: true, force: true }))
+const stores: MeetingStore[] = []
+after(() => {
+  // Windows does not delete the file of an open database, as the ones of a failed test.
+  for (const store of stores) {
+    try {
+      store.close()
+    } catch {
+      // closed by the test
+    }
+  }
+  rmSync(dir, { recursive: true, force: true })
+})
 
 function openStore(file = path.join(dir, `${Math.random().toString(36).slice(2)}.db`)): MeetingStore {
-  return new MeetingStore(file)
+  const store = new MeetingStore(file)
+  stores.push(store)
+  return store
 }
 
 // Monday, October 26, 2026, 3 PM.
