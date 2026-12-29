@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue. Use [**Report a vulnerability**](https://github.com/marionascimento/marola-app/security/advisories/new) on the Security tab, which is private. Say what you found, how to reproduce it and what it allows. This is a one-person project: expect an answer within about a week.
+Please do not open a public issue. Use [**Report a vulnerability**](https://github.com/marionascimento/marola/security/advisories/new) on the Security tab, which is private. Say what you found, how to reproduce it and what it allows. This is a one-person project: expect an answer within about a week.
 
 Only the latest version gets fixes.
 

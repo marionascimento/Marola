@@ -94,7 +94,7 @@ Notes need a model that follows a JSON format and has room for the whole transcr
 ```json
 {
   "mcpServers": {
-    "marola": { "command": "node", "args": ["/path/to/marola-app/out/main/mcp.js"] }
+    "marola": { "command": "node", "args": ["/path/to/marola/out/main/mcp.js"] }
   }
 }
 ```
@@ -127,4 +127,4 @@ The server reads and writes the app's own database, or the one in `MAROLA_DATA_D
 | No text from the other people | System Settings > Privacy & Security > Screen & System Audio Recording: allow Marola under "System Audio Recording Only", and start again |
 | macOS asks for the permissions again after a build | Run `scripts/make-cert.sh` once and build again |
 | "Claude Code was not found" | Set `MAROLA_CLAUDE_PATH` (or `MAROLA_CODEX_PATH`) to the full path of the program |
-| Something else | `~/Library/Application Support/marola/marola.log`, then an [issue](https://github.com/marionascimento/marola-app/issues) |
+| Something else | `~/Library/Application Support/marola/marola.log`, then an [issue](https://github.com/marionascimento/marola/issues) |

@@ -39,8 +39,8 @@ A interface está em inglês e português do Brasil. A transcrição aceita os 2
 ## Instalar
 
 ```bash
-git clone https://github.com/marionascimento/marola-app.git
-cd marola-app
+git clone https://github.com/marionascimento/marola.git
+cd marola
 npm install
 npm run native:build       # executáveis em Swift: áudio do sistema, transcrição, agenda...
 npm run models:download    # uns 600 MB

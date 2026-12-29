@@ -4,7 +4,7 @@ Thank you for helping. Issues and pull requests can be in English or Portuguese;
 
 ## Reporting a bug or an idea
 
-Look for an existing [issue](https://github.com/marionascimento/marola-app/issues) first. **Never paste real transcripts, notes, `marola.db` or logs with names in them**: describe the problem or reproduce it with made-up content.
+Look for an existing [issue](https://github.com/marionascimento/marola/issues) first. **Never paste real transcripts, notes, `marola.db` or logs with names in them**: describe the problem or reproduce it with made-up content.
 
 For a large change, open an issue before writing the code, so we agree on the direction.
 
