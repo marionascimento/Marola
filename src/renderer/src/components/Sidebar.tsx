@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode, type Ref } from 'react'
 import type { Folder } from '../../../shared/folders'
+import { isMac, SEARCH_SHORTCUT } from '../platform'
 import { t, tn } from '../../../shared/i18n'
 import type { MeetingSummary, Settings as AppSettings } from '../../../shared/types'
 import { formatClock } from '../format'
@@ -148,7 +149,7 @@ export function Sidebar({
       ) : (
         <div className="animate-fade-in flex h-full w-full min-w-0 flex-col md:w-(--sidebar-w) md:shrink-0">
           {/* Strip for the macOS window buttons; the logo sits right below them. */}
-          <div className="app-drag h-10 shrink-0" aria-hidden />
+          {isMac && <div className="app-drag h-10 shrink-0" aria-hidden />}
           <div className="app-drag flex h-12 shrink-0 items-center gap-2 px-4">
             <button onClick={() => onNavigate('home')} aria-label={t('Home')} className="rounded-md">
               <MarolaWordmark />
@@ -172,7 +173,7 @@ export function Sidebar({
                   <X className="size-3.5" />
                 </button>
               ) : (
-                <kbd className="rounded border border-border bg-muted px-1 text-[10px] font-medium">⌘K</kbd>
+                <kbd className="rounded border border-border bg-muted px-1 text-[10px] font-medium">{SEARCH_SHORTCUT}</kbd>
               )}
             </label>
 
@@ -593,7 +594,7 @@ function Rail({
 }): React.JSX.Element {
   return (
     <div className="animate-fade-in flex h-full w-24 shrink-0 flex-col items-center">
-      <div className="app-drag h-10 w-full shrink-0" aria-hidden />
+      {isMac && <div className="app-drag h-10 w-full shrink-0" aria-hidden />}
       {/* The logo stays at the top of the collapsed sidebar, as the mark only. */}
       <div className="app-drag flex h-12 w-full shrink-0 items-center justify-center">
         <Tooltip label={t('Home')} side="right">
@@ -603,7 +604,7 @@ function Rail({
         </Tooltip>
       </div>
       <div className="mt-1 flex flex-col items-center gap-2">
-        <RailButton label={t('Search meetings (⌘K)')} onClick={onSearch}>
+        <RailButton label={`${t('Search meetings')} (${SEARCH_SHORTCUT})`} onClick={onSearch}>
           <Search />
         </RailButton>
         {live.status === 'idle' ? (

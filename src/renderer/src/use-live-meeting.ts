@@ -495,7 +495,7 @@ export function useLiveMeeting(): LiveMeeting {
     const timeout = new Promise<never>((_, reject) =>
       setTimeout(() => {
         timedOut = true
-        reject(new Error(t('The microphone did not respond. Check the selected microphone in System Settings > Sound and try again.')))
+        reject(new Error(t('The microphone did not respond. Check the microphone chosen in the sound settings of the system and try again.')))
       }, MIC_TIMEOUT_MS)
     )
     // If it opens after the timeout, close it: the meeting has already been reported as failed.
@@ -529,7 +529,7 @@ export function useLiveMeeting(): LiveMeeting {
       waiting = null
       mic.current = capture
       lastMicBlock.current = Date.now()
-      setWarning(t('The microphone changed to {name}. Recording continues.', { name: capture.label() || t('the Mac default') }))
+      setWarning(t('The microphone changed to {name}. Recording continues.', { name: capture.label() || t('the system default') }))
     } catch {
       setWarning(t('No microphone responded. Trying to open it again...'))
       micRetry.current = setTimeout(() => void reopenMic(reason), MIC_RETRY_MS)

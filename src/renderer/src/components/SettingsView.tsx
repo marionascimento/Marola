@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { t, tc } from '../../../shared/i18n'
 import type { CalendarState, TranscriptionEngine } from '../../../shared/types'
 import { errorMessage } from '../format'
+import { isMac } from '../platform'
 import { PageBar } from '../shell'
 import { Button, FieldError, SettingRow } from '../ui'
 import { AiSettings } from './AiSettings'
@@ -17,7 +18,7 @@ import { TrayIconField } from './TrayIconField'
 import { VocabularyField } from './VocabularyField'
 
 export function SettingsView({ onAccountChange }: { onAccountChange(): void }): React.JSX.Element {
-  const [engine, setEngine] = useState<TranscriptionEngine | null>(null)
+  const [engine, setEngine] = useState<TranscriptionEngine | null>(isMac ? null : 'sherpa')
   return (
     <div id="settings" className="flex min-h-full flex-col">
       <PageBar>
@@ -30,29 +31,33 @@ export function SettingsView({ onAccountChange }: { onAccountChange(): void }): 
           <AiSettings onChange={onAccountChange} />
         </SettingsCard>
 
-        <SettingsCard title={t('Transcription')} description={t('Audio never leaves the Mac: transcription runs right here.')}>
-          <EngineField onChange={setEngine} />
+        <SettingsCard title={t('Transcription')} description={t('Audio never leaves your computer: transcription runs right here.')}>
+          {isMac && <EngineField onChange={setEngine} />}
           <VocabularyField engine={engine} />
         </SettingsCard>
 
-        <SettingsCard
-          title={t('Dictation')}
-          description={t('Speak instead of typing, in any app. Audio never leaves the Mac.')}
-        >
-          <DictationField />
-        </SettingsCard>
+        {isMac && (
+          <>
+            <SettingsCard
+              title={t('Dictation')}
+              description={t('Speak instead of typing, in any app. Audio never leaves the Mac.')}
+            >
+              <DictationField />
+            </SettingsCard>
 
-        <SettingsCard title={t('Calendar and calls')}>
-          <CalendarField />
-          <CallAlertsField />
-          <CallEndField />
-          <MeetNamesField />
-        </SettingsCard>
+            <SettingsCard title={t('Calendar and calls')}>
+              <CalendarField />
+              <CallAlertsField />
+              <CallEndField />
+              <MeetNamesField />
+            </SettingsCard>
+          </>
+        )}
 
         <SettingsCard title={t('App')}>
           <LanguageFields />
           <OpenAtLoginField />
-          <TrayIconField />
+          {isMac && <TrayIconField />}
         </SettingsCard>
       </div>
     </div>

@@ -52,6 +52,7 @@ import { DictationService } from './dictation/dictation-service'
 import { diarize } from './diarization'
 import { logToFile } from './log'
 import { MeetingSession } from './meeting'
+import { loadInterface, PRELOAD } from './interface'
 import { isPackaged } from './packaged'
 import { HIDDEN_FLAG, platform, type SystemAudio } from './platform'
 import type { EngineName } from './transcription/engine'
@@ -174,6 +175,10 @@ let earlyAudio: Record<AudioChannel, { samples: Float32Array; at: number }[]> | 
 // microphone stays out of the meeting, and the room audio continues.
 let micMuted = false
 
+// For the engine that runs on the CPU. On Windows it is the only one: 4 threads measured faster than 2 and than
+// 8, on a processor with 16. On the Mac, the default of the engine.
+const CPU_THREADS = platform.id === 'windows' ? Math.max(1, Math.min(4, Math.floor(os.availableParallelism() / 2))) : undefined
+
 // The engine chosen in Settings.
 function transcriptionEngine(): EngineName {
   return store.getSettings().engine
@@ -183,7 +188,7 @@ function transcriptionEngine(): EngineName {
 // (sherpa engine only).
 function transcriberOptions(participants?: unknown): TranscriberOptions {
   const hotwords = [...splitTerms(store.getSettings().vocabulary), ...splitTerms(participants)]
-  return { modelsDir, engine: transcriptionEngine(), ultraHelper: platform.helper('marola-transcriber') ?? undefined, hotwords }
+  return { modelsDir, engine: transcriptionEngine(), ultraHelper: platform.helper('marola-transcriber') ?? undefined, numThreads: CPU_THREADS, hotwords }
 }
 
 // Leaves a transcription process ready for the next meeting. Without the models it does nothing: the error
@@ -293,7 +298,9 @@ async function startRecording(
     id = meetingId
     // System audio starts together; the blocks wait in earlyAudio until the session exists.
     if (wantsSystemAudio) {
-      systemRecording = new WavWriter(path.join(tmpDir(), `meeting-${meetingId}-system.wav`))
+      if (platform.helper('marola-diarizer')) {
+        systemRecording = new WavWriter(path.join(tmpDir(), `meeting-${meetingId}-system.wav`))
+      }
       startSystemAudio(sender)
     }
     worker = await warmWorker.take(transcriberOptions(participants))
@@ -717,7 +724,7 @@ function registerSettingsIpc(): void {
     store.setClaudeConfigDir(configDir)
   })
   ipcMain.handle('marola:settings-engine', (_event, engine: unknown) => {
-    if (engine !== 'ultra' && engine !== 'sherpa') throw new Error(t('Invalid transcription engine.'))
+    if ((engine !== 'ultra' || platform.id !== 'mac') && engine !== 'sherpa') throw new Error(t('Invalid transcription engine.'))
     store.setEngine(engine)
     prewarm()
     dictation?.restartWorker()
@@ -815,7 +822,7 @@ function registerLanguageIpc(): void {
   })
 }
 
-// First language of the Mac (System Settings > General > Language & Region).
+// First language of the system.
 function systemLocale(): string {
   return app.getPreferredSystemLanguages()[0] ?? app.getLocale()
 }
@@ -830,7 +837,7 @@ function registerAiIpc(): void {
   ipcMain.handle('marola:settings-ai-key', (_event, provider: unknown, key: unknown) => {
     if (provider !== 'anthropic' && provider !== 'openai') throw new Error(t('Invalid AI provider.'))
     const clean = cleanText(key)
-    if (clean && !safeStorage.isEncryptionAvailable()) throw new Error(t('The macOS keychain is not available to encrypt the key.'))
+    if (clean && !safeStorage.isEncryptionAvailable()) throw new Error(t('The system is not able to encrypt the key.'))
     store.setEncryptedAiKey(provider, clean && safeStorage.encryptString(clean).toString('base64'))
   })
   ipcMain.handle('marola:ai-test', async () => {
@@ -893,7 +900,7 @@ function dictationChanges(value: unknown): DictationChanges {
 // Dictation: the key executable, the pill (which opens the microphone) and its transcription process. Turns
 // itself on if it was on when the app closed.
 function startDictation(): void {
-  const pill = new DictationPill(path.join(__dirname, '../preload/index.js'), loadInterface)
+  const pill = new DictationPill(PRELOAD, loadInterface)
   dictation = new DictationService({
     startHelper: (callbacks) => DictationHelper.start(callbacks),
     createWorker: async () => {
@@ -1067,10 +1074,12 @@ function createWindow(show = true): BrowserWindow {
     minHeight: 480,
     title: 'Marola',
     ...platform.windowChrome,
+    // On macOS the icon comes from the app.
+    icon: appIcon,
     // Same color as the interface background, to avoid a white flash when opening in dark mode.
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f0f12' : '#fafaf9',
     webPreferences: {
-      preload: path.join(__dirname, '../preload/index.js'),
+      preload: PRELOAD,
       contextIsolation: true,
       sandbox: true,
       // The meeting continues with the window hidden: the microphone is captured in it.
@@ -1097,15 +1106,6 @@ function createWindow(show = true): BrowserWindow {
     if (mainWindow === window) mainWindow = null
   })
   return window
-}
-
-// The interface (renderer); with `hash`, another screen of the same bundle, like the call alert.
-function loadInterface(window: BrowserWindow, hash = ''): void {
-  if (process.env.ELECTRON_RENDERER_URL) {
-    void window.loadURL(process.env.ELECTRON_RENDERER_URL + (hash ? `#${hash}` : ''))
-  } else {
-    void window.loadFile(path.join(__dirname, '../renderer/index.html'), { hash })
-  }
 }
 
 // Note templates and folders.
@@ -1255,7 +1255,7 @@ function setTrayVisible(visible: boolean): void {
 }
 
 function updateAppMenu(): void {
-  Menu.setApplicationMenu(Menu.buildFromTemplate(appMenu(tray !== null, { closeWindow: () => mainWindow?.close() })))
+  Menu.setApplicationMenu(Menu.buildFromTemplate(appMenu(platform.id, tray !== null, { closeWindow: () => mainWindow?.close() })))
 }
 
 function updateTray(): void {
@@ -1333,7 +1333,7 @@ function nextCallRequest(samples: MeetSample[] | null): RecordRequest {
 }
 
 function startCallAlerts(): void {
-  const popup = new CallPopup(path.join(__dirname, '../preload/index.js'), loadInterface)
+  const popup = new CallPopup(PRELOAD, loadInterface)
   callPopup = popup
   if (store.getSettings().callAlerts) popup.prepare()
   // The alert window asks for the current alert when it opens and answers through here.
@@ -1400,15 +1400,17 @@ app.whenReady().then(() => {
     console.warn('[marola] login item:', error instanceof Error ? error.message : error)
   }
   createWindow(!openedHidden)
-  startCallAlerts()
-  setTrayVisible(store.getSettings().trayIcon)
+  // Calendar, call alerts and dictation need the helpers of the Mac.
+  if (platform.id === 'mac') startCallAlerts()
+  // On Windows the icon is always there: it is the only way back to a closed window.
+  setTrayVisible(platform.id === 'windows' || store.getSettings().trayIcon)
   // Opened by the login item, it stays only in the menu bar, as after closing the window. Without the menu
   // bar icon, the Dock is the way to the window.
   if (openedHidden && tray) app.dock?.hide()
   // After the window opens, so as not to compete with it for the app startup.
   setTimeout(() => {
     prewarm()
-    startDictation()
+    if (platform.id === 'mac') startDictation()
   }, 1500)
   // Click on the Dock icon.
   app.on('activate', () => void showWindow())

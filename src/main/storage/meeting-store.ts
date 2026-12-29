@@ -814,7 +814,8 @@ export class MeetingStore {
         openaiBaseUrl: setting('openaiBaseUrl'),
         keys: { anthropic: setting('aiKey:anthropic') !== null, openai: setting('aiKey:openai') !== null }
       },
-      engine: setting('engine') === 'sherpa' ? 'sherpa' : 'ultra',
+      // Parakeet Ultra needs the Neural Engine of the Mac.
+      engine: process.platform === 'darwin' && setting('engine') !== 'sherpa' ? 'ultra' : 'sherpa',
       claudeConfigDir: setting('claudeConfigDir'),
       vocabulary: setting('vocabulary') ?? '',
       claudeModel: claudeModel(setting('claudeModel')),

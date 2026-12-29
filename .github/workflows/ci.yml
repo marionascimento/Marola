@@ -38,3 +38,34 @@ jobs:
         with:
           node-version: 24
       - run: npm run native:build
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      MAROLA_MODELS_DIR: ${{ github.workspace }}\models
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx install-electron
+      - uses: actions/cache@v5
+        with:
+          path: models
+          key: sherpa-models-${{ hashFiles('scripts/download-models.sh') }}
+      - run: scripts/download-models.sh --sherpa
+        shell: bash
+      # Records a meeting in the real app, with a fake microphone.
+      - run: npm run e2e:basic
+        env:
+          MAROLA_E2E_SHOTS: ${{ runner.temp }}\shots
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: windows-screenshots
+          path: ${{ runner.temp }}\shots

@@ -10,14 +10,14 @@ export interface Capture {
   // The track ended (for example, the microphone was disconnected).
   ended(): boolean
   // Name of the open microphone and its group, which matches the group of "Default" while it is the default
-  // microphone of the Mac.
+  // microphone of the system.
   label(): string
   groupId(): string
   stop(): void
 }
 
 // Microphone as mono float32 PCM at 16 kHz, in blocks of about 100 ms. System audio does not go through
-// here: it is captured in the main process (src/main/platform). `processing` overrides the
+// here: each operating system has its own way (src/main/platform). `processing` overrides the
 // Chromium processing (dictation turns off echo cancellation and automatic gain).
 export async function startMicrophoneCapture(
   onBlock: (samples: Float32Array) => void,
@@ -29,12 +29,16 @@ export async function startMicrophoneCapture(
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...processing, channelCount: 1 },
     video: false
   })
+  return tapStream(stream, onBlock)
+}
+
+// The audio of a stream as mono blocks; stopping the capture stops the whole stream.
+export async function tapStream(stream: MediaStream, onBlock: (samples: Float32Array) => void): Promise<Capture> {
   const [track] = stream.getAudioTracks()
   if (!track) {
     stream.getTracks().forEach((item) => item.stop())
-    throw new Error(t('No microphone found.'))
+    throw new Error(t('No audio found.'))
   }
-
   const context = new AudioContext({ sampleRate: SAMPLE_RATE })
   await context.audioWorklet.addModule(workletUrl)
   const source = context.createMediaStreamSource(stream)

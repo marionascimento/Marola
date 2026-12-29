@@ -1,6 +1,7 @@
 import { CalendarDays, Check, Headphones, Info, Mic, MicOff, PhoneOff, Square, TriangleAlert, Users, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { rankCallEvents, type RankedEvent } from '../../../shared/calls'
+import { isMac } from '../platform'
 import { withoutEchoes } from '../../../shared/echo'
 import { t, tn } from '../../../shared/i18n'
 import type { AudioChannel, CalendarEvent } from '../../../shared/types'
@@ -96,7 +97,7 @@ function Setup({ live }: { live: LiveMeeting }): React.JSX.Element {
                 checked={live.includeSystem}
                 onChange={live.setIncludeSystem}
                 label={t('Call audio')}
-                description={t('Also transcribes what the Mac plays: the voices of the other participants.')}
+                description={t('Also transcribes what the computer plays: the voices of the other participants.')}
               />
             </div>
           </div>
@@ -248,7 +249,9 @@ function Session({
           )}
           {status === 'live' && live.systemSilent && !live.warning && (
             <Alert tone="info" icon={<Info />}>
-              {t(
+              {!isMac
+                ? t('No system sound for 20 s. If the call is already playing, check that it uses the default output device of Windows.')
+                : t(
                 'No system sound for 20 s. If the call is already playing, check that the app is allowed in System Settings > Privacy & Security > Screen & System Audio Recording, under "System Audio Recording Only".'
               )}
             </Alert>
@@ -476,7 +479,7 @@ function LiveTranscript({ live, empty, children }: { live: LiveMeeting; empty: b
           {t('Live transcript')}
           {live.status === 'live' && <span className="pulse-dot size-1.5 rounded-full bg-coral" aria-hidden />}
         </span>
-        <span className="text-[12px] text-muted-foreground">{t('on this Mac, no audio is sent')}</span>
+        <span className="text-[12px] text-muted-foreground">{t('on this computer, no audio is sent')}</span>
       </header>
       <div
         ref={box}

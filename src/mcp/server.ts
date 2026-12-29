@@ -342,8 +342,14 @@ function taskLine(task: Task, withKind = false): string {
   return parts.filter(Boolean).join(' · ')
 }
 
+// Where Electron keeps the data of the apps.
+function appData(): string {
+  if (process.platform === 'win32') return process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming')
+  return path.join(os.homedir(), 'Library', 'Application Support')
+}
+
 function dataFile(): string {
-  const dir = process.env.MAROLA_DATA_DIR ?? path.join(os.homedir(), 'Library', 'Application Support', 'marola')
+  const dir = process.env.MAROLA_DATA_DIR ?? path.join(appData(), 'marola')
   return path.join(dir, 'marola.db')
 }
 

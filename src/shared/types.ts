@@ -452,6 +452,9 @@ export interface MarolaApi {
   // Null when nothing was transcribed (the meeting is discarded). `changed`: the meeting has
   // something new to summarize; a continued one with no new speech goes back to what it was, with
   // its previous notes.
+  // Only from the hidden page that captures the system audio on Windows.
+  sendSystemAudio(samples: Float32Array): void
+  systemAudioEnded(reason: string): void
   stopMeeting(): Promise<{ id: number; changed: boolean } | null>
   onSegment(listener: (event: SegmentEvent) => void): () => void
   onPartial(listener: (event: PartialEvent) => void): () => void

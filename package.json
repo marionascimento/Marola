@@ -38,6 +38,7 @@
     "check:dictation": "npm run native:build && electron-vite build && scripts/dev-app.sh && node scripts/check-dictation.mjs",
     "check:headset": "npm run native:build && electron-vite build && scripts/dev-app.sh && node scripts/check-headset.mjs",
     "e2e": "electron-vite build && node scripts/e2e-live.mjs",
+    "e2e:basic": "electron-vite build && node scripts/e2e-basic.mjs",
     "e2e:switch": "electron-vite build && node scripts/e2e-call-switch.mjs",
     "e2e:mute": "electron-vite build && node scripts/e2e-mic-mute.mjs",
     "e2e:tray": "electron-vite build && node scripts/e2e-tray.mjs",

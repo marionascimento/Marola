@@ -36,7 +36,7 @@ export function LanguageFields(): React.JSX.Element {
             void save({ language }, window.marola.setLanguage(language))
           }}
         >
-          <option value="system">{t('Same as the Mac')}</option>
+          <option value="system">{t('Same as the system')}</option>
           <option value="en">English</option>
           <option value="pt-BR">Português (Brasil)</option>
         </Select>
