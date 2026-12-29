@@ -13,6 +13,7 @@ import { DictationField } from './DictationField'
 import { EngineField } from './EngineField'
 import { LanguageFields } from './LanguageFields'
 import { MeetNamesField } from './MeetNamesField'
+import { ModelNotice } from './ModelNotice'
 import { OpenAtLoginField } from './OpenAtLoginField'
 import { TrayIconField } from './TrayIconField'
 import { VocabularyField } from './VocabularyField'
@@ -32,6 +33,7 @@ export function SettingsView({ onAccountChange }: { onAccountChange(): void }): 
         </SettingsCard>
 
         <SettingsCard title={t('Transcription')} description={t('Audio never leaves your computer: transcription runs right here.')}>
+          <ModelNotice className="mb-5" />
           {isMac && <EngineField onChange={setEngine} />}
           <VocabularyField engine={engine} />
         </SettingsCard>

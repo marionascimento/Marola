@@ -72,7 +72,9 @@ The key can be changed. You can set a style for each kind of app, a dictionary o
 | Engine | Runs on | Notes |
 |---|---|---|
 | Parakeet Ultra | Neural Engine | Default |
-| Parakeet TDT V3 (sherpa) | CPU | Accepts a custom vocabulary. Needs `npm run models:download -- --sherpa` |
+| Parakeet TDT V3 (sherpa) | CPU | Accepts a custom vocabulary |
+
+Marola offers the download of the model of the chosen engine when it is missing. An interrupted download goes on from where it stopped.
 
 `npm run models:download -- --pt-fallback` adds a Portuguese-only model, used when Parakeet writes Portuguese speech in English. Its license does not allow commercial use.
 

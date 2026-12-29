@@ -1,5 +1,5 @@
-import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, safeStorage, type WebContents } from 'electron'
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, net, safeStorage, type WebContents } from 'electron'
+import { mkdirSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { chatKey, chatPrompt, folderContext, meetingContext, meetingsContext } from '../shared/chat-context'
@@ -56,7 +56,7 @@ import { loadInterface, PRELOAD } from './interface'
 import { isPackaged } from './packaged'
 import { HIDDEN_FLAG, platform, type SystemAudio } from './platform'
 import type { EngineName } from './transcription/engine'
-import { PARAKEET_DIR, SILERO_VAD_FILE } from './transcription/models'
+import { ModelDownload } from './transcription/model-download'
 import type { TranscriberOptions } from './transcription/vad-transcriber'
 import { WarmWorker } from './transcription/warm-worker'
 import { createTranscriptionWorker, type TranscriptionWorker } from './transcription/worker-client'
@@ -65,8 +65,7 @@ import { MeetingStore } from './storage/meeting-store'
 import { MarolaTray } from './tray'
 import appIcon from '../../resources/icon.png?asset'
 
-// In dev, models/ at the project root; packaged, ~/Library/Application Support/Marola/models (npm run
-// models:install).
+// In dev, models/ at the project root; packaged, in the data folder of the app.
 const modelsDir =
   process.env.MAROLA_MODELS_DIR ??
   (isPackaged ? path.join(app.getPath('userData'), 'models') : path.join(app.getAppPath(), 'models'))
@@ -166,6 +165,15 @@ const FOCUS_CALENDAR_MAX_AGE_MS = 30_000
 let starting = false
 // Transcription process opened ahead of time, so the meeting starts without waiting for the engine.
 const warmWorker = new WarmWorker()
+const modelDownload = new ModelDownload({
+  modelsDir,
+  ultraHelper: () => platform.helper('marola-transcriber'),
+  // Of Chromium: follows the proxy of the system.
+  fetch: (url, init) => net.fetch(url, init),
+  onChange: (state) => {
+    if (state.engine === transcriptionEngine()) broadcast('marola:model-state', state)
+  }
+})
 // Dictation in any app (hold fn and speak), with a transcription process of its own.
 let dictation: DictationService | null = null
 // Audio that arrives while the meeting is starting: the microphone opens together with the transcription
@@ -214,14 +222,10 @@ function acceptAudio(channel: AudioChannel, samples: Float32Array): number {
   return 0
 }
 
-// The VAD always comes from sherpa. Parakeet V3 is only needed by the sherpa engine; the Ultra models are
-// downloaded by marola-transcriber itself on the first meeting.
 function ensureModels(engine: EngineName): void {
-  const required = engine === 'sherpa' ? [path.join(PARAKEET_DIR, 'tokens.txt'), SILERO_VAD_FILE] : [SILERO_VAD_FILE]
-  if (required.some((file) => !existsSync(path.join(modelsDir, file)))) {
-    const command = `npm run models:${isPackaged ? 'install' : 'download'}${engine === 'sherpa' ? ' -- --sherpa' : ''}`
-    throw new Error(t('Transcription models not found in {folder}. Run: {command}', { folder: modelsDir, command }))
-  }
+  const { status } = modelDownload.state(engine)
+  if (status === 'missing') throw new Error(t('Download the transcription model first.'))
+  if (status !== 'ready') throw new Error(t('The transcription model is not ready yet.'))
   if (engine === 'ultra' && !platform.helper('marola-transcriber')) {
     throw new Error(t('Parakeet Ultra transcriber not found. Run: npm run native:build'))
   }
@@ -726,9 +730,20 @@ function registerSettingsIpc(): void {
   ipcMain.handle('marola:settings-engine', (_event, engine: unknown) => {
     if ((engine !== 'ultra' || platform.id !== 'mac') && engine !== 'sherpa') throw new Error(t('Invalid transcription engine.'))
     store.setEngine(engine)
+    broadcast('marola:model-state', modelDownload.state(engine))
     prewarm()
     dictation?.restartWorker()
   })
+  ipcMain.handle('marola:model-get', () => modelDownload.state(transcriptionEngine()))
+  ipcMain.handle('marola:model-download', () => {
+    const engine = transcriptionEngine()
+    void modelDownload.start(engine).then(() => {
+      if (engine !== transcriptionEngine() || !modelDownload.ready(engine)) return
+      prewarm()
+      dictation?.restartWorker()
+    })
+  })
+  ipcMain.handle('marola:model-cancel', () => modelDownload.cancel())
   ipcMain.handle('marola:settings-vocabulary', (_event, vocabulary: unknown) => {
     if (typeof vocabulary !== 'string') throw new Error(t('Invalid vocabulary.'))
     store.setVocabulary(vocabulary)
@@ -1424,6 +1439,7 @@ app.on('before-quit', () => {
   callAlerts?.stop()
   dictation?.stop()
   warmWorker.discard()
+  modelDownload.cancel()
 })
 
 app.on('window-all-closed', () => {

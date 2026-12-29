@@ -5,7 +5,8 @@
 // the models are ready, is {"event": "ready"}. Exits when stdin closes.
 //
 // The models (~600 MB) are downloaded from Hugging Face on the first run, into
-// <models-dir>/parakeet-ultra, and compiled for the Neural Engine. The audio never leaves the machine.
+// <models-dir>/parakeet-ultra, and compiled for the Neural Engine. Meanwhile, stdout gets lines like
+// {"event": "progress", "fraction": 0.4} and then {"event": "compiling"}. The audio never leaves the machine.
 //
 // Usage: marola-transcriber --models-dir DIR [--language pt]
 import FluidAudio
@@ -82,7 +83,15 @@ let manager: AsrManager
 do {
   // FluidAudio downloads the model repository into the parent folder of the given path.
   let models = try await AsrModels.load(
-    from: URL(fileURLWithPath: modelsDir).appendingPathComponent("parakeet-ultra"), version: version)
+    from: URL(fileURLWithPath: modelsDir).appendingPathComponent("parakeet-ultra"), version: version,
+    progressHandler: { progress in
+      switch progress.phase {
+      case .listing: break
+      // The download is the first half of FluidAudio's fraction.
+      case .downloading: emit(["event": "progress", "fraction": min(1, progress.fractionCompleted * 2)])
+      case .compiling: emit(["event": "compiling"])
+      }
+    })
   // Same configuration as the FluidAudio CLI.
   manager = AsrManager(
     config: ASRConfig(

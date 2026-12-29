@@ -43,7 +43,6 @@ git clone https://github.com/marionascimento/Marola.git
 cd Marola
 npm install
 npm run native:build       # executáveis em Swift: áudio do sistema, transcrição, agenda...
-npm run models:download    # uns 600 MB
 scripts/make-cert.sh       # opcional: um certificado local, para o macOS lembrar as permissões
 ```
 
@@ -57,7 +56,6 @@ Ou para instalar como app:
 
 ```bash
 npm run package
-npm run models:install
 ditto dist/mac-arm64/Marola.app /Applications/Marola.app
 ```
 
@@ -65,7 +63,7 @@ O `make-cert.sh` cria um certificado autoassinado num keychain próprio, só par
 
 ## A primeira reunião
 
-1. Abra **Configurações** e escolha a IA. **Testar** confere se ela responde.
+1. Na primeira vez, o Marola baixa o modelo de transcrição (uns 630 MB) e pergunta qual IA usar. **Testar** confere se ela responde.
 2. Clique em **Nova reunião**, ou em **Gravar** no aviso que aparece quando uma call abre o microfone.
 3. Permita o microfone e o áudio do sistema quando o macOS pedir. O Marola não pede gravação de tela.
 4. Anote o que importa para você. Quando a call termina, a gravação para e as notas são escritas.
