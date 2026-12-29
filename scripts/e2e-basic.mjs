@@ -1,8 +1,8 @@
 // Shortest end-to-end test, and the one that also runs on Windows (in CI): records a meeting with the engine
 // that runs on the CPU, stops it and checks the transcript, the notes and a question.
 // - microphone: Chromium plays the English sample that comes with the Parakeet V3 model;
-// - system audio: on Windows, the app's own hidden capture window, which here gets Chromium's fake device; the
-//   sound itself is only checked on a real computer. On the Mac, silence;
+// - system audio: on Windows, the app's own hidden capture window, which here gets the same voice from Chromium's
+//   fake device; the sound of a real call is only checked on a real computer. On the Mac, silence;
 // - notes and questions: scripts/fake-claude.mjs;
 // - the path of the models has an accent, as in the profile of a person called João.
 // Usage: npm run e2e:basic  (builds first; needs npm run models:download -- --sherpa)
@@ -32,7 +32,7 @@ async function main() {
     env: {
       MAROLA_MODELS_DIR: models,
       MAROLA_FAKE_CALL_DELAY: '9999',
-      // With no fake capturer for Windows, only the microphone is certain to have speech.
+      // Only one channel ends up with speech.
       MAROLA_FAKE_ONE_CHANNEL: '1'
     }
   })
@@ -62,7 +62,9 @@ async function main() {
     await page.waitFor("!!document.querySelector('#meeting-view')", 60_000)
     const saved = await page.evaluate(`window.marola.getMeeting(${id})`)
     for (const s of saved.segments) console.log(`  [${s.channel}] ${s.startSec.toFixed(1)} s: ${s.text}`)
-    check(saved.segments.some((s) => s.channel === 'mic' && /country/i.test(s.text)), 'the transcript has what was said')
+    // On Windows both channels hear the same voice, and the app keeps the one of the call: the microphone is its echo.
+    const channel = WINDOWS ? 'system' : 'mic'
+    check(saved.segments.some((s) => s.channel === channel && /country/i.test(s.text)), `the ${channel} channel has what was said`)
     check(await passes(page.waitFor(`window.marola.getMeeting(${id}).then((m) => !!m.notes)`, 30_000)), 'the notes were written')
     const { notes, notesError } = await page.evaluate(`window.marola.getMeeting(${id})`)
     if (!notes) console.log(`  notes error: ${notesError}`)
