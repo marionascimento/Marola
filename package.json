@@ -71,7 +71,7 @@
     "@vitejs/plugin-react": "5.2.0",
     "electron": "44.13.3",
     "electron-builder": "26.18.1",
-    "electron-vite": "5.0.0",
+    "electron-vite": "6.0.0",
     "lucide-react": "1.54.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
