@@ -2,24 +2,24 @@
 
 Marola has no server, account, analytics or telemetry. Its author receives nothing from your use of it.
 
-## What stays on your Mac
+## What stays on your computer
 
-Everything is in `~/Library/Application Support/marola/`:
+Everything is in `~/Library/Application Support/marola/`, or `%APPDATA%\marola\` on Windows:
 
-- `marola.db`: meetings, transcripts, notes, tasks, folders, templates, questions, recent dictations and settings. It is a regular SQLite file, **not encrypted** by Marola; turn on FileVault to protect the disk.
+- `marola.db`: meetings, transcripts, notes, tasks, folders, templates, questions, recent dictations and settings. It is a regular SQLite file, **not encrypted** by Marola; turn on FileVault, or BitLocker on Windows, to protect the disk.
 - `marola.log`: technical events, such as when a recording started and the audio level.
 - `tmp/`: the audio of the call while a meeting is being recorded, used to tell the voices apart. It is deleted right after. Your microphone is not written to disk.
 - `meet-diagnostics.jsonl`: only if the participants of a Google Meet call could not be read. It holds the structure of that page, to help fix the reading, and may contain names. It is never sent anywhere.
 
-Audio is transcribed on the Mac and never leaves it.
+Audio is transcribed on the computer and never leaves it.
 
-## What leaves your Mac
+## What leaves your computer
 
-- **The AI you choose** receives text when it writes notes or answers a question: the transcript, your notes, the title, the date, the names of the participants, and the names and descriptions of your folders. A question about several meetings sends their notes. The provider handles that text under its own terms and privacy policy. With a local model, the text stays on your Mac or network.
+- **The AI you choose** receives text when it writes notes or answers a question: the transcript, your notes, the title, the date, the names of the participants, and the names and descriptions of your folders. A question about several meetings sends their notes. The provider handles that text under its own terms and privacy policy. With a local model, the text stays on your computer or network.
 - **Agents you connect through MCP** read what they ask for, and pass it to the model they use.
 - **Downloads** of the speech models, from Hugging Face and GitHub.
 
-## Permissions
+## Permissions on the Mac
 
 | Permission | Why | Required |
 |---|---|---|
@@ -30,7 +30,7 @@ Audio is transcribed on the Mac and never leaves it.
 
 ## API keys
 
-Encrypted with Electron's [safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage), whose key is in the macOS keychain, and sent only to the provider they belong to. Marola never reads the login of Claude Code or Codex.
+Encrypted with Electron's [safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage), whose key is kept by the system (the keychain on macOS, your user account on Windows), and sent only to the provider they belong to. Marola never reads the login of Claude Code or Codex.
 
 ## Deleting
 

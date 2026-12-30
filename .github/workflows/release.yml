@@ -1,0 +1,113 @@
+name: Release
+
+# A tag v* builds the downloads and leaves them in a draft release, to be published by hand. Pull requests that
+# change the packaging only build them.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - build/**
+      - electron-builder.yml
+      - package.json
+      - scripts/check-release.mjs
+      - scripts/sign.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  check:
+    name: Versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/check-release.mjs "$TAG" > notes.md
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        if: github.ref_type == 'tag'
+      - run: node scripts/check-release.mjs "v$(node -p "require('./package.json').version")" > notes.md
+        if: github.ref_type != 'tag'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: notes
+          path: notes.md
+
+  windows:
+    name: Windows downloads
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run package:win
+      - uses: actions/upload-artifact@v6
+        with:
+          name: download-windows
+          path: |
+            dist/Marola-*.exe
+            dist/Marola-*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  mac:
+    name: macOS download
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run package:dmg
+      - uses: actions/upload-artifact@v6
+        with:
+          name: download-macos
+          path: dist/Marola-*.dmg
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    name: Draft release
+    if: github.ref_type == 'tag'
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: download-*
+          path: files
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: notes
+      - run: sha256sum Marola-* | tee SHA256SUMS.txt
+        working-directory: files
+      # Proves that these files came from this workflow and commit: gh attestation verify <file> --repo ...
+      - uses: actions/attest@v4
+        with:
+          subject-path: files/Marola-*
+      - run: |
+          case "$TAG" in *-*) prerelease=--prerelease ;; *) prerelease= ;; esac
+          gh release create "$TAG" files/* --draft $prerelease --verify-tag --title "Marola ${TAG#v}" --notes-file notes.md
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

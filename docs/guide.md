@@ -1,6 +1,6 @@
 # Guide
 
-How Marola works, beyond the first meeting. Installation is in the [README](../README.md#install).
+How Marola works, beyond the first meeting. Installation is in the [README](../README.md#download).
 
 ## The app
 
@@ -116,11 +116,11 @@ The server reads and writes the app's own database, or the one in `MAROLA_DATA_D
 
 ## Known limits
 
-- Only Macs with Apple Silicon.
+- Macs with Apple Silicon, and 64-bit Windows. On Windows there is no calendar, call alert, dictation, names from the call or speaker separation yet.
 - Names and mute are read only from Google Meet and Teams in Chrome, and depend on how those pages are built: a change there can break them. The Teams labels were checked in Portuguese; the English ones have not been checked in a real call yet.
 - Without headphones, the other voices may appear twice.
 - Speaker separation makes mistakes, mostly with similar voices and short sentences.
-- The packaged app is not signed by Apple, so it only opens on the Mac that built it without extra steps.
+- The downloads are not signed by Microsoft or Apple yet: see [Installing the downloads](install.md).
 
 ## Problems
 
@@ -129,4 +129,4 @@ The server reads and writes the app's own database, or the one in `MAROLA_DATA_D
 | No text from the other people | System Settings > Privacy & Security > Screen & System Audio Recording: allow Marola under "System Audio Recording Only", and start again |
 | macOS asks for the permissions again after a build | Run `scripts/make-cert.sh` once and build again |
 | "Claude Code was not found" | Set `MAROLA_CLAUDE_PATH` (or `MAROLA_CODEX_PATH`) to the full path of the program |
-| Something else | `~/Library/Application Support/marola/marola.log`, then an [issue](https://github.com/marionascimento/Marola/issues) |
+| Something else | `~/Library/Application Support/marola/marola.log` (`%APPDATA%\marola\marola.log` on Windows), then an [issue](https://github.com/marionascimento/Marola/issues) |
