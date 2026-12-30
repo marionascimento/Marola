@@ -20,12 +20,23 @@ Follow [Install](README.md#install) in the README. Then:
 | `npm test` | Unit tests, in seconds |
 | `npm run sample:ptbr` | Creates the synthetic meeting the tests below use |
 | `npm run e2e` | Records a meeting with fake audio, devices and AI, and checks the interface |
+| `npm run e2e:basic` | The shortest recording test, on the CPU engine; it also runs on Windows |
 | `npm run e2e:switch`, `e2e:mute`, `e2e:tray` | Changing calls, muting in the call, menu bar |
 | `npm run check:real`, `check:meet`, `check:teams`, `check:dictation`, `check:headset` | The same with the real microphone, speakers and permissions |
 | `npm run bench -- file.wav` | Speed, memory and word error rate |
 | `npm run notes -- file.m4a --ai codex` | Transcribes a file and writes notes with a real AI (uses your quota) |
 
 Tests use a temporary data folder (`MAROLA_DATA_DIR`) and never touch your meetings.
+
+### On Windows
+
+Support is being built ([#6](https://github.com/marionascimento/Marola/issues/6)): recording, transcription and notes. Calendar, call alerts, dictation, telling voices apart and Parakeet Ultra need the Swift helpers and are hidden. With Node.js and Git installed, in Git Bash:
+
+```bash
+npm install && npx install-electron
+scripts/download-models.sh --sherpa   # about 490 MB
+npm run dev
+```
 
 ## Where things are
 

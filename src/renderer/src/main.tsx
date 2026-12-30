@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { resolveLocale, setLocale, type LanguageSetting } from '../../shared/i18n'
 import { App } from './App'
 import { CallAlertPopup } from './components/CallAlertPopup'
+import { serveSystemAudio } from './audio/system-audio'
 import { DictationPill } from './components/DictationPill'
 
 // The same bundle serves the app window and the floating ones: the call alert (#call-alert) and the
@@ -37,8 +38,10 @@ function Root(): React.JSX.Element {
   return <Screen />
 }
 
-// The language is known before the first draw; without the settings, the one of the Mac applies.
-void window.marola
+// The hidden page that captures the system audio on Windows draws nothing. Elsewhere, the language is known
+// before the first draw; without the settings, the one of the system applies.
+if (location.hash === '#system-audio') serveSystemAudio()
+else void window.marola
   .getSettings()
   .then(
     ({ language }) => applyLanguage(language),

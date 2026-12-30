@@ -26,7 +26,7 @@ export const ai: Record<string, string> = {
   'Anthropic API key': 'Chave de API da Anthropic',
   'OpenAI or compatible (Ollama, LM Studio...)': 'OpenAI ou compatível (Ollama, LM Studio...)',
   'API key': 'Chave de API',
-  'Encrypted on this Mac with a key from the macOS keychain.': 'Criptografada neste Mac com uma chave do keychain do macOS.',
+  'Encrypted on this computer with a key kept by the system.': 'Criptografada neste computador com uma chave guardada pelo sistema.',
   'Saved key': 'Chave salva',
   'Paste the key': 'Cole a chave',
   Save: 'Salvar',
@@ -43,12 +43,14 @@ export const ai: Record<string, string> = {
   'It works': 'Funciona',
   Language: 'Idioma',
   'Language of the app.': 'Idioma do app.',
-  'Same as the Mac': 'O mesmo do Mac',
+  'Same as the system': 'O mesmo do sistema',
   'Language of the notes': 'Idioma das notas',
   'Summaries, points and tasks.': 'Resumos, pontos e tarefas.',
   'Same as the meeting': 'O mesmo da reunião',
   'Invalid server address.': 'Endereço de servidor inválido.',
   'Invalid language.': 'Idioma inválido.',
   'Invalid AI provider.': 'Provedor de IA inválido.',
-  'The macOS keychain is not available to encrypt the key.': 'O keychain do macOS não está disponível para criptografar a chave.'
+  'The system is not able to encrypt the key.': 'O sistema não consegue criptografar a chave.',
+  'Could not read how to run {file}.': 'Não foi possível entender como executar {file}.',
+  'Node.js was not found, and {file} needs it.': 'O Node.js não foi encontrado, e {file} precisa dele.'
 }

@@ -140,7 +140,7 @@ function TextField(props: {
 function KeyField(props: { provider: AiKeyProvider; saved: boolean; onSave(key: string | null): Promise<void> }): React.JSX.Element {
   const [value, setValue] = useState('')
   return (
-    <SettingRow title={t('API key')} htmlFor="ai-key" description={t('Encrypted on this Mac with a key from the macOS keychain.')}>
+    <SettingRow title={t('API key')} htmlFor="ai-key" description={t('Encrypted on this computer with a key kept by the system.')}>
       <div className="flex gap-2">
         <input
           id="ai-key"

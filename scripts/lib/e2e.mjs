@@ -23,12 +23,14 @@ export function cutClips(tmp, ranges) {
   return clips
 }
 
+const executableOf = (app) => (process.platform === 'win32' ? path.join(app, 'Marola.exe') : path.join(app, 'Contents', 'MacOS', 'Marola'))
+
 // Opens the app from this folder, or the packaged one, with the data in <tmp>/data. `env` adds to the
 // environment (the files that drive each fake).
 export function launchApp({ tmp, clips, port, env = {}, electronArgs = [], packagedApp = null }) {
   const data = prepareDataDir(path.join(tmp, 'data'))
   return spawn(
-    packagedApp ? path.join(packagedApp, 'Contents', 'MacOS', 'Marola') : electronPath,
+    packagedApp ? executableOf(packagedApp) : electronPath,
     [
       ...electronArgs,
       ...(packagedApp ? [] : [ROOT]),
@@ -46,7 +48,7 @@ export function launchApp({ tmp, clips, port, env = {}, electronArgs = [], packa
         ...process.env,
         MAROLA_AUDIO_TAP: script('fake-audio-tap.sh'),
         MAROLA_FAKE_SYSTEM_AUDIO: clips.system,
-        MAROLA_CLAUDE_PATH: script('fake-claude.sh'),
+        MAROLA_CLAUDE_PATH: script(process.platform === 'win32' ? 'fake-claude.cmd' : 'fake-claude.mjs'),
         MAROLA_DIARIZER: script('fake-diarizer.sh'),
         MAROLA_CALENDAR: script('fake-calendar.sh'),
         MAROLA_CALL_WATCH: script('fake-call-watch.sh'),
@@ -65,7 +67,9 @@ export function launchApp({ tmp, clips, port, env = {}, electronArgs = [], packa
 }
 
 export async function stopApp(app) {
-  app.kill('SIGTERM')
+  // On Windows, a kill ends only the main process.
+  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(app.pid), '/T', '/F'])
+  else app.kill('SIGTERM')
   await sleep(1_500)
   if (app.exitCode === null && app.signalCode === null) app.kill('SIGKILL')
 }

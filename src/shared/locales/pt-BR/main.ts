@@ -24,6 +24,9 @@ export const main: Record<string, string> = {
     'Transcritor do Parakeet Ultra não encontrado. Rode: npm run native:build',
   'No permission to use the microphone. Allow it in System Settings > Privacy & Security > Microphone.':
     'Sem permissão para o microfone. Libere em Ajustes do Sistema > Privacidade e Segurança > Microfone.',
+  'No permission to use the microphone. In Windows Settings > Privacy & security > Microphone, allow desktop apps to use it.':
+    'Sem permissão para usar o microfone. Em Configurações do Windows > Privacidade e segurança > Microfone, permita o acesso dos aplicativos da área de trabalho.',
+  'Could not capture the system audio: {error}.': 'Não foi possível capturar o áudio do sistema: {error}.',
   'macOS did not allow system audio. Allow it in System Settings > Privacy & Security > Screen & System Audio Recording, in the "System Audio Recording Only" section, and start the meeting again.':
     'O macOS não liberou o áudio do sistema. Libere em Ajustes do Sistema > Privacidade e Segurança > Gravação do Áudio do Sistema e da Tela, na seção "Apenas Gravação do Áudio do Sistema", e inicie a reunião de novo.',
   'System audio capturer not found. Run: npm run native:build':

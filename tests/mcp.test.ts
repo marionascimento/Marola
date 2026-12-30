@@ -34,8 +34,8 @@ before(async () => {
   store.close()
   await client.connect(
     new StdioClientTransport({
-      command: path.join(ROOT, 'node_modules', '.bin', 'tsx'),
-      args: [path.join(ROOT, 'src', 'mcp', 'server.ts')],
+      command: process.execPath,
+      args: [path.join(ROOT, 'node_modules', 'tsx', 'dist', 'cli.mjs'), path.join(ROOT, 'src', 'mcp', 'server.ts')],
       env: { ...process.env, MAROLA_DATA_DIR: dir } as Record<string, string>,
       stderr: 'ignore'
     })

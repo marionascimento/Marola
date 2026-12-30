@@ -34,6 +34,7 @@ export interface LoginItem {
 
 // Everything the main process asks of the operating system beyond what Electron offers on all of them.
 export interface Platform {
+  id: 'mac' | 'windows'
   // Path of a native program, or null when it is not there (not compiled, or this platform has none).
   helper(name: HelperName): string | null
   // Captures what the computer plays: the voices of the other participants. Throws if it cannot start.

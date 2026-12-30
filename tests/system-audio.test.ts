@@ -96,7 +96,7 @@ test('a changed output reports the gap; without permission, it stops and does no
   }
 })
 
-test('a capturer that does not exit on SIGTERM gets SIGKILL on stop', async () => {
+test('a capturer that does not exit on SIGTERM gets SIGKILL on stop', { skip: process.platform !== 'darwin' && 'only on macOS' }, async () => {
   const restore = quiet()
   // Ignores SIGTERM, like a marola-audio-tap stuck in AudioDeviceStop.
   const stuck = `process.on('SIGTERM', () => {}); process.stderr.write(JSON.stringify({ event: 'started' }) + '\\n'); setInterval(() => {}, 1000)`

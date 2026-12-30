@@ -4,6 +4,7 @@ import type { Folder } from '../../shared/folders'
 import { t, tc } from '../../shared/i18n'
 import type { TemplateInfo } from '../../shared/templates'
 import { formatClock } from './format'
+import { isMac } from './platform'
 import { Button, cn } from './ui'
 import type { LiveStatus } from './use-live-meeting'
 
@@ -19,10 +20,6 @@ export function folderView(id: number): View {
 export function viewFolder(view: View): number | null {
   return typeof view === 'string' && view.startsWith('folder:') ? Number(view.slice(7)) : null
 }
-
-// Without the title bar, the macOS window buttons sit in the top left corner: over the sidebar or, when it
-// becomes a drawer, over the top bar.
-const isMac = navigator.userAgent.includes('Macintosh')
 
 export interface Shell {
   view: View
@@ -92,6 +89,8 @@ export function PageBar({
         // With the sidebar collapsed, the button that opens it takes the start of the bar.
         shell.sidebarCollapsed ? 'md:pl-12 md:pr-6' : 'md:px-6',
         !plain && 'border-b border-border bg-background/85 backdrop-blur',
+        // Without the title bar, the macOS window buttons sit in the top left corner: over the sidebar or, when
+        // it becomes a drawer, over this bar.
         isMac && 'max-md:pl-[84px]'
       )}
     >

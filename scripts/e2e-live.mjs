@@ -1,7 +1,7 @@
 // End-to-end test, without asking macOS for permissions or using any AI quota:
 // - microphone: Chromium uses a WAV as a fake microphone;
 // - system audio: scripts/fake-audio-tap.sh stands in for marola-audio-tap;
-// - notes and questions: scripts/fake-claude.sh stands in for the claude CLI;
+// - notes and questions: scripts/fake-claude.mjs stands in for the claude CLI;
 // - diarization: scripts/fake-diarizer.sh stands in for marola-diarizer;
 // - calendar and call alert: scripts/fake-calendar.sh (a daily happening now) and
 //   scripts/fake-call-watch.sh (Chrome opens the microphone a few seconds later and releases it when

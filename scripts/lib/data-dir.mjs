@@ -8,7 +8,7 @@ export const ROOT = path.resolve(import.meta.dirname, '..', '..')
 
 export function prepareDataDir(folder) {
   mkdirSync(folder, { recursive: true })
-  const tsx = path.join(ROOT, 'node_modules', '.bin', 'tsx')
-  execFileSync(tsx, [path.join(ROOT, 'scripts', 'lib', 'set-language.ts'), folder, 'en'], { stdio: ['ignore', 'inherit', 'inherit'] })
+  const tsx = path.join(ROOT, 'node_modules', 'tsx', 'dist', 'cli.mjs')
+  execFileSync(process.execPath, [tsx, path.join(ROOT, 'scripts', 'lib', 'set-language.ts'), folder, 'en'], { stdio: ['ignore', 'inherit', 'inherit'] })
   return folder
 }

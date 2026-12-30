@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { test } from 'node:test'
 import { toolFeatures } from '../src/main/ai/codex'
 import { OpenAiProvider, serverEvents, validServer } from '../src/main/ai/openai'
+import { shimTarget } from '../src/main/ai/process'
 import { parseJson } from '../src/main/ai/provider'
 
 test('parseJson accepts plain JSON and JSON in a code block, and rejects anything else', () => {
@@ -159,4 +160,14 @@ test('without https, the server address can only be this Mac or the local networ
   for (const url of ['http://api.example.com', 'http://localhost.example.com', 'http://10.example.com', 'http://127.0.0.1.example.com', 'http://172.40.0.1', 'http://localhost@example.com', 'file:///etc/hosts', 'nonsense']) {
     assert.equal(validServer(url), false, url)
   }
+})
+
+test('the .cmd npm creates for a CLI: what it runs, a program or a script', () => {
+  const shim = 'C:\\Users\\Ana Sá\\AppData\\Roaming\\npm\\codex.cmd'
+  const codex = '@ECHO off\r\nGOTO start\r\n:find_dp0\r\nSET dp0=%~dp0\r\nEXIT /b\r\n:start\r\nSETLOCAL\r\nCALL :find_dp0\r\n\r\nIF EXIST "%dp0%\\node.exe" (\r\n  SET "_prog=%dp0%\\node.exe"\r\n) ELSE (\r\n  SET "_prog=node"\r\n  SET PATHEXT=%PATHEXT:;.JS;=;%\r\n)\r\n\r\nendLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\\node_modules\\@openai\\codex\\bin\\codex.js" %*\r\n'
+  assert.equal(shimTarget(shim, codex), 'C:\\Users\\Ana Sá\\AppData\\Roaming\\npm\\node_modules\\@openai\\codex\\bin\\codex.js')
+  const claude = '@ECHO off\r\n"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe"   %*\r\n'
+  assert.equal(shimTarget(shim, claude), 'C:\\Users\\Ana Sá\\AppData\\Roaming\\npm\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe')
+  assert.equal(shimTarget(shim, '@node "%~dp0\\cli.mjs" %*'), 'C:\\Users\\Ana Sá\\AppData\\Roaming\\npm\\cli.mjs')
+  assert.equal(shimTarget(shim, 'echo hello'), null)
 })

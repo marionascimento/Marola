@@ -32,6 +32,8 @@ function helperPath(name: keyof typeof HELPERS): string {
 }
 
 export const mac: Platform = {
+  id: 'mac',
+
   helper: (name) => {
     const file = helperPath(name)
     return existsSync(file) ? file : null

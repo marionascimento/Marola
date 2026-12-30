@@ -200,8 +200,8 @@ export const views: Record<string, string> = {
   'Names separated by commas': 'Nomes separados por vírgula',
   'They help the AI get the names right in the notes.': 'Ajudam a IA a acertar os nomes nas notas.',
   'Call audio': 'Áudio da call',
-  'Also transcribes what the Mac plays: the voices of the other participants.':
-    'Transcreve também o que sai do Mac: a voz dos outros participantes.',
+  'Also transcribes what the computer plays: the voices of the other participants.':
+    'Transcreve também o que toca no computador: a voz dos outros participantes.',
   'Start meeting': 'Iniciar reunião',
   'Use headphones: without them, the voices of others leak into the microphone and show up twice.':
     'Use fone de ouvido: sem ele, a voz dos outros vaza para o microfone e aparece duas vezes.',
@@ -230,7 +230,7 @@ export const views: Record<string, string> = {
   'you can write before starting': 'dá para começar antes de iniciar',
   'saved as you type': 'salvas enquanto você digita',
   'Live transcript': 'Transcrição ao vivo',
-  'on this Mac, no audio is sent': 'no Mac, sem enviar áudio',
+  'on this computer, no audio is sent': 'neste computador, sem enviar áudio',
   'Start talking: the text shows up here in less than a second.':
     'Comece a falar: o texto aparece aqui em menos de um segundo.',
   'The transcript shows up here.': 'A transcrição aparece aqui.',
@@ -272,7 +272,11 @@ export const views: Record<string, string> = {
     'Falta a permissão de Acessibilidade do macOS. Depois de clicar, ligue o Marola em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade.',
   'Allow': 'Permitir',
   'Accessibility permission granted.': 'Permissão de Acessibilidade dada.',
-  'Open at login': 'Abrir junto com o Mac',
+  'Open at login': 'Abrir ao iniciar a sessão',
+  'When you log in, Marola opens by itself, without the window: only the icon next to the clock. Closing the window also leaves it there; to quit, right-click the icon.':
+    'Quando você inicia a sessão, o Marola abre sozinho, sem a janela: fica só o ícone ao lado do relógio. Fechar a janela também deixa o app ali; para sair, clique no ícone com o botão direito.',
+  'No system sound for 20 s. If the call is already playing, check that it uses the default output device of Windows.':
+    'Sem som do sistema há 20 s. Se a call já está tocando, confira se ela usa o dispositivo de saída padrão do Windows.',
   'When you log in to the Mac, Marola opens by itself, without the window: only the menu bar icon, ready for call alerts and dictation. Without the icon, it stays in the Dock.':
     'Quando você entra no Mac, o Marola abre sozinho, sem a janela: fica só o ícone na barra de menus, pronto para avisar das calls e para o ditado. Sem o ícone, ele fica no Dock.',
   'Show in the menu bar': 'Mostrar na barra de menus',
@@ -287,7 +291,7 @@ export const views: Record<string, string> = {
   'Transcription': 'Transcrição',
   'Settings': 'Configurações',
   'AI': 'IA',
-  'Audio never leaves the Mac: transcription runs right here.': 'O áudio não sai do Mac: a transcrição roda aqui mesmo.',
+  'Audio never leaves your computer: transcription runs right here.': 'O áudio não sai do computador: a transcrição roda aqui mesmo.',
   'Dictation': 'Ditado por voz',
   'Speak instead of typing, in any app. Audio never leaves the Mac.':
     'Fale em vez de digitar, em qualquer app. O áudio não sai do Mac.',

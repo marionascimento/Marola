@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { HIDDEN_FLAG } from '../src/main/platform/hidden-flag'
 import { LaunchAgent, loginPlist } from '../src/main/platform/mac/login-item'
 
-test('open at login: the LaunchAgent opens the app hidden, with the project path, and goes away when turned off', () => {
+test('open at login: the LaunchAgent opens the app hidden, with the project path, and goes away when turned off', { skip: process.platform !== 'darwin' && 'only on macOS' }, () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'marola-login-'))
   try {
     const app = '/Users/ana/Projects & Co/Marola/.dev/Marola.app/Contents/MacOS/Marola'
