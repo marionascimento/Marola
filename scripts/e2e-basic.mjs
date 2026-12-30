@@ -1,13 +1,14 @@
 // Shortest end-to-end test, and the one that also runs on Windows (in CI): records a meeting with the engine
 // that runs on the CPU, stops it and checks the transcript, the notes and a question.
-// - microphone: Chromium plays the English sample that comes with the Parakeet V3 model;
+// - microphone: Chromium plays the English sample of the Parakeet V3 model, downloaded the first time;
+// - model: when it is not in models/ (or $MAROLA_MODELS_DIR), downloaded through the app, as a person would;
 // - system audio: on Windows, the app's own hidden capture window, which here gets the same voice from Chromium's
 //   fake device; the sound of a real call is only checked on a real computer. On the Mac, silence;
 // - notes and questions: scripts/fake-claude.mjs;
 // - the path of the models has an accent, as in the profile of a person called João.
-// Usage: npm run e2e:basic  (builds first; needs npm run models:download -- --sherpa)
+// Usage: npm run e2e:basic  (builds first)
 // or, for the packaged app: node scripts/e2e-basic.mjs <Marola.app, or the win-unpacked folder>
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { ROOT } from './lib/data-dir.mjs'
@@ -18,10 +19,18 @@ const PORT = 9344
 const WINDOWS = process.platform === 'win32'
 const SHOTS = process.env.MAROLA_E2E_SHOTS ? path.resolve(process.env.MAROLA_E2E_SHOTS) : null
 const MODELS = process.env.MAROLA_MODELS_DIR ? path.resolve(process.env.MAROLA_MODELS_DIR) : path.join(ROOT, 'models')
-const VOICE = path.join(MODELS, 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8', 'test_wavs', 'en.wav')
+const VOICE = path.join(ROOT, 'samples', 'voice-en.wav')
+const VOICE_URL =
+  'https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/2bda32ec70b097a55adaa07d9a7173915b43cc78/test_wavs/en.wav'
 
 async function main() {
-  if (!existsSync(VOICE)) throw new Error('Run this first: npm run models:download -- --sherpa')
+  if (!existsSync(VOICE)) {
+    const response = await fetch(VOICE_URL)
+    if (!response.ok) throw new Error(`could not download the voice: HTTP ${response.status}`)
+    mkdirSync(path.dirname(VOICE), { recursive: true })
+    writeFileSync(VOICE, Buffer.from(await response.arrayBuffer()))
+  }
+  mkdirSync(MODELS, { recursive: true })
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'marola-basic-'))
   const models = path.join(tmp, 'João')
   // A junction needs no special permission on Windows.
@@ -42,8 +51,24 @@ async function main() {
   const log = () => readFileSync(path.join(tmp, 'data', 'marola.log'), 'utf8')
   try {
     const page = await connect({ port: PORT, shotsDir: SHOTS })
-    await page.waitFor("!!document.querySelector('#new-meeting')", 60_000)
+    await page.waitFor("!!document.querySelector('#new-meeting, #welcome')", 60_000)
     await page.evaluate("window.marola.setEngine('sherpa')")
+    const modelStatus = () => page.evaluate('window.marola.getModelState().then((s) => s.status)')
+    if ((await modelStatus()) !== 'ready') {
+      const refused = await page.evaluate('window.marola.startMeeting({}).then(() => false, () => true)')
+      check(refused, 'without the model, the recording does not start')
+      check(await passes(page.waitFor("!!document.querySelector('#welcome #model-download')", 5_000)), 'a new installation opens on the preparation')
+      await page.shot('basic-1-welcome')
+      await page.evaluate("document.querySelector('#model-download').click()")
+      check(await passes(page.waitFor("Number(document.querySelector('#model-notice [role=progressbar]')?.ariaValueNow) > 0", 60_000)), 'the download shows its progress')
+      await page.shot('basic-1-download')
+      await page.evaluate("document.querySelector('#welcome-close').click()")
+      check(await passes(page.waitFor("!!document.querySelector('#new-meeting') && !!document.querySelector('#model-notice')", 5_000)), 'leaving it, the download goes on in the home view')
+      await page.waitFor("window.marola.getModelState().then((s) => s.status === 'ready' || !!s.error)", 600_000)
+      check((await modelStatus()) === 'ready', 'the model was downloaded through the app')
+      check(await passes(page.waitFor("!document.querySelector('#model-notice')", 5_000)), 'the notice goes away')
+    }
+    check(await passes(page.waitFor("!!document.querySelector('#new-meeting')", 5_000)), 'with the model, the home view opens')
     await page.shot('basic-1-home')
     await page.evaluate("document.querySelector('#new-meeting').click()")
     await page.waitFor("!!document.querySelector('#meeting-toggle')", 20_000)

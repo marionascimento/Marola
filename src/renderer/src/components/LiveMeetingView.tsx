@@ -9,6 +9,7 @@ import { formatClock, formatLongDate, formatTime, speakerName } from '../format'
 import { PageBar } from '../shell'
 import { Alert, Button, cn, inputClass, Menu, MenuItem, Spinner, Switch, WaveBars } from '../ui'
 import { useLiveLevels, type LiveMeeting, type LiveStatus } from '../use-live-meeting'
+import { ModelNotice } from './ModelNotice'
 import { ChatPanel } from './ChatPanel'
 import { AvatarStack, splitPeople } from './People'
 import { FolderPicker } from './FolderPicker'
@@ -65,6 +66,7 @@ function Setup({ live }: { live: LiveMeeting }): React.JSX.Element {
           />
           <p className="mt-1 text-[13px] text-muted-foreground">{t('Optional: without a title, the AI gives it one in the notes.')}</p>
 
+          <ModelNotice className="mt-6" />
           <div className="mt-6 space-y-4 rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
             <label className="grid gap-1.5">
               <span className="eyebrow">{t('Participants')}</span>

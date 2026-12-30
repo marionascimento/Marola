@@ -61,11 +61,10 @@ jobs:
       - uses: actions/cache@v5
         with:
           path: models
-          key: sherpa-models-${{ hashFiles('scripts/download-models.sh') }}
-      - run: scripts/download-models.sh --sherpa
-        shell: bash
+          key: sherpa-files-${{ hashFiles('src/main/transcription/model-files.ts') }}
       - run: npm run package:win
-      # Records a meeting in the packaged app, with a fake microphone.
+      # In the packaged app: downloads the model, when it is not in the cache, and records a meeting with a fake
+      # microphone.
       - run: node scripts/e2e-basic.mjs dist/win-unpacked
         env:
           MAROLA_E2E_SHOTS: ${{ runner.temp }}\shots

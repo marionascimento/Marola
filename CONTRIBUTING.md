@@ -34,7 +34,6 @@ Support is being built ([#6](https://github.com/marionascimento/Marola/issues/6)
 
 ```bash
 npm install && npx install-electron
-scripts/download-models.sh --sherpa   # about 490 MB
 npm run dev
 ```
 

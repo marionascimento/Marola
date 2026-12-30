@@ -15,6 +15,7 @@ import { SettingsView } from './components/SettingsView'
 import { Sidebar, SidebarResizer, SidebarToggle, useSidebarSize } from './components/Sidebar'
 import { TasksView } from './components/TasksView'
 import { TemplatesDialog, TemplatesView } from './components/Templates'
+import { useWelcome, WelcomeView } from './components/WelcomeView'
 import { errorMessage } from './format'
 import { useOpenPreference } from './preferences'
 import { folderView, ShellContext, viewFolder, type View } from './shell'
@@ -27,6 +28,7 @@ const WIDE = '(min-width: 768px)'
 const NOTICE_MS = 8000
 
 export function App(): React.JSX.Element {
+  const [welcome, closeWelcome] = useWelcome()
   const live = useLiveMeeting()
   const [view, setView] = useState<View>('home')
   const [query, setQuery] = useState('')
@@ -211,6 +213,8 @@ export function App(): React.JSX.Element {
   }, [query, listVersion])
 
   function navigate(next: View): void {
+    // "Record" in a call alert during the preparation: goes to the meeting.
+    if (welcome !== 'closed') closeWelcome()
     // The question from the home view is used once: going back to the ask view later does not repeat it.
     if (next !== 'ask') setAskQuestion(null)
     setView(next)
@@ -432,6 +436,8 @@ export function App(): React.JSX.Element {
     }
   }
 
+  if (welcome === 'checking') return <div className="h-screen bg-background" />
+  if (welcome === 'open') return <WelcomeView onClose={closeWelcome} />
   return (
     <ShellContext.Provider
       value={{

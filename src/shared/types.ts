@@ -370,6 +370,16 @@ export interface ClaudeAccount {
   plan: string | null
 }
 
+// The transcription model of an engine on this computer. Sizes in bytes; `error` is why the last download failed.
+export interface ModelState {
+  engine: TranscriptionEngine
+  // 'preparing': downloaded, and being compiled for the Neural Engine.
+  status: 'missing' | 'downloading' | 'preparing' | 'ready'
+  received: number
+  total: number
+  error: string | null
+}
+
 // Transcription engine: FluidAudio's Parakeet Ultra on the Neural Engine (default) or Parakeet V3
 // through sherpa-onnx on the CPU (with vocabulary and a Portuguese fallback).
 export type TranscriptionEngine = 'ultra' | 'sherpa'
@@ -481,6 +491,11 @@ export interface MarolaApi {
   setClaudeConfigDir(configDir: string | null): Promise<void>
   setVocabulary(vocabulary: string): Promise<void>
   setEngine(engine: TranscriptionEngine): Promise<void>
+  // The model of the chosen engine. downloadModel resolves as soon as the download starts.
+  getModelState(): Promise<ModelState>
+  downloadModel(): Promise<void>
+  cancelModelDownload(): Promise<void>
+  onModelState(listener: (state: ModelState) => void): () => void
   setClaudeModel(model: ClaudeModel | null): Promise<void>
 
   // Questions to the AI about a meeting, a folder or everything (ChatTarget).

@@ -4,7 +4,7 @@ Marola's own code is under the [MIT License](LICENSE). It relies on the work bel
 
 ## Speech models
 
-Marola does not include any model. They are downloaded to your Mac by `npm run models:download` or on first use.
+Marola does not include any model. The app downloads them to your computer the first time (or `npm run models:download`, from the source).
 
 | Model | Author | License | Used for |
 |---|---|---|---|

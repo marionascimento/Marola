@@ -18,8 +18,9 @@ export const main: Record<string, string> = {
   'A meeting is already in progress.': 'Já existe uma reunião em andamento.',
   'This meeting is still recording.': 'Esta reunião ainda está gravando.',
   'Stop the meeting before deleting it.': 'Pare a reunião antes de excluí-la.',
-  'Transcription models not found in {folder}. Run: {command}':
-    'Modelos de transcrição não encontrados em {folder}. Rode: {command}',
+  'Download the transcription model first.': 'Baixe o modelo de transcrição primeiro.',
+  'The transcription model is not ready yet.': 'O modelo de transcrição ainda não está pronto.',
+  'the file arrived damaged': 'o arquivo chegou corrompido',
   'Parakeet Ultra transcriber not found. Run: npm run native:build':
     'Transcritor do Parakeet Ultra não encontrado. Rode: npm run native:build',
   'No permission to use the microphone. Allow it in System Settings > Privacy & Security > Microphone.':

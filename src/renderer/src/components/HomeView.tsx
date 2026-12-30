@@ -8,6 +8,7 @@ import { Button, EmptyState, fillNodes } from '../ui'
 import { Agenda } from './Agenda'
 import { Composer, Dock } from './ChatPanel'
 import { MeetingList } from './MeetingList'
+import { ModelNotice } from './ModelNotice'
 
 export function HomeView({
   meetings,
@@ -65,6 +66,7 @@ export function HomeView({
           {name ? t('{greeting}, {name}', { greeting: greeting(), name }) : greeting()}
         </h1>
 
+        {!searching && <ModelNotice className="mt-8" />}
         {!searching && (
           <div className="mt-8">
             <Agenda onRecord={onRecordEvent} onPrepare={onPrepareEvent} recordDisabled={recording} />

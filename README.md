@@ -43,7 +43,6 @@ git clone https://github.com/marionascimento/Marola.git
 cd Marola
 npm install
 npm run native:build       # Swift helpers: system audio, transcription, calendar...
-npm run models:download    # about 600 MB
 scripts/make-cert.sh       # optional: a local certificate, so macOS remembers the permissions
 ```
 
@@ -57,7 +56,6 @@ Or install it as an app:
 
 ```bash
 npm run package
-npm run models:install
 ditto dist/mac-arm64/Marola.app /Applications/Marola.app
 ```
 
@@ -65,7 +63,7 @@ ditto dist/mac-arm64/Marola.app /Applications/Marola.app
 
 ## First meeting
 
-1. Open **Settings** and choose the AI. **Test** checks that it answers.
+1. The first time, Marola downloads the transcription model (about 630 MB) and asks which AI to use. **Test** checks that it answers.
 2. Click **New meeting**, or **Record** on the alert that appears when a call opens the microphone.
 3. Allow the microphone and system audio when macOS asks. Marola does not ask for screen recording.
 4. Write down what matters to you. When the call ends, the recording stops and the notes are written.

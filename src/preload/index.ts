@@ -44,6 +44,10 @@ const api: MarolaApi = {
   setClaudeConfigDir: (configDir) => ipcRenderer.invoke('marola:settings-claude-dir', configDir),
   setVocabulary: (vocabulary) => ipcRenderer.invoke('marola:settings-vocabulary', vocabulary),
   setEngine: (engine) => ipcRenderer.invoke('marola:settings-engine', engine),
+  getModelState: () => ipcRenderer.invoke('marola:model-get'),
+  downloadModel: () => ipcRenderer.invoke('marola:model-download'),
+  cancelModelDownload: () => ipcRenderer.invoke('marola:model-cancel'),
+  onModelState: (listener) => subscribe('marola:model-state', listener),
   setClaudeModel: (model) => ipcRenderer.invoke('marola:settings-claude-model', model),
 
   listChat: (meetingId) => ipcRenderer.invoke('marola:chat-list', meetingId),
