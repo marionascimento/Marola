@@ -58,7 +58,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx install-electron
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: models
           key: sherpa-files-${{ hashFiles('src/main/transcription/model-files.ts') }}
