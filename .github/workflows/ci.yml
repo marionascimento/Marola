@@ -68,13 +68,13 @@ jobs:
       - run: node scripts/test-installer.mjs
         env:
           MAROLA_E2E_SHOTS: ${{ runner.temp }}\shots
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: windows-screenshots
           path: ${{ runner.temp }}\shots
       # To try a pull request on a real computer.
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-app
           path: |
